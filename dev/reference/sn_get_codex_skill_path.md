@@ -31,4 +31,5 @@ if (requireNamespace("Shennong", quietly = TRUE)) {
   sn_get_codex_skill_path("codex_root")
   sn_get_codex_skill_path("package_skills")
 }
+#> [1] "/tmp/RtmpaJw1cs/temp_libpath1a1f2d0f8702/Shennong/codex/package-skills"
 ```
