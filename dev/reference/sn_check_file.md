@@ -40,5 +40,5 @@ file.create(existing)
 #> [1] TRUE
 missing <- tempfile("missing-")
 sn_check_file(c(existing, missing), stop = FALSE)
-#> [1] "/tmp/Rtmpt6O5GU/missing-1a796be83764"
+#> [1] "/tmp/RtmpwYvZkd/missing-2ad4a62b76a"
 ```

@@ -101,12 +101,12 @@ if (requireNamespace("Seurat", quietly = TRUE)) {
   )
   prompt$task
 }
-#> INFO [2026-11-23 10:54:56] Initializing Seurat object for project: Shennong.
-#> INFO [2026-11-23 10:54:56] Running QC metrics for human.
-#> INFO [2026-11-23 10:54:56] Seurat object initialization complete.
-#> INFO [2026-11-23 10:54:56] [sn_interpret_enrichment] Starting interpretation workflow.
-#> INFO [2026-11-23 10:54:56] [sn_interpret_enrichment] Step 1/4: Preparing enrichment evidence (elapsed 0.0s).
-#> INFO [2026-11-23 10:54:56] [sn_interpret_enrichment] Step 2/4: Building interpretation prompt (elapsed 0.0s).
-#> INFO [2026-11-23 10:54:56] [sn_interpret_enrichment] Prompt prepared (total elapsed 0.0s).
+#> INFO [2026-11-30 12:00:59] Initializing Seurat object for project: Shennong.
+#> INFO [2026-11-30 12:00:59] Running QC metrics for human.
+#> INFO [2026-11-30 12:00:59] Seurat object initialization complete.
+#> INFO [2026-11-30 12:00:59] [sn_interpret_enrichment] Starting interpretation workflow.
+#> INFO [2026-11-30 12:00:59] [sn_interpret_enrichment] Step 1/4: Preparing enrichment evidence (elapsed 0.0s).
+#> INFO [2026-11-30 12:00:59] [sn_interpret_enrichment] Step 2/4: Building interpretation prompt (elapsed 0.0s).
+#> INFO [2026-11-30 12:00:59] [sn_interpret_enrichment] Prompt prepared (total elapsed 0.0s).
 #> [1] "enrichment"
 ```

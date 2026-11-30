@@ -55,9 +55,9 @@ if (requireNamespace("Seurat", quietly = TRUE)) {
   )
   sn_list_results(obj)
 }
-#> INFO [2026-11-23 10:55:05] Initializing Seurat object for project: Shennong.
-#> INFO [2026-11-23 10:55:05] Running QC metrics for human.
-#> INFO [2026-11-23 10:55:05] Seurat object initialization complete.
+#> INFO [2026-11-30 12:01:08] Initializing Seurat object for project: Shennong.
+#> INFO [2026-11-30 12:01:08] Running QC metrics for human.
+#> INFO [2026-11-30 12:01:09] Seurat object initialization complete.
 #> Warning: No DE genes identified
 #> Warning: The following tests were not performed: 
 #> Warning: When testing Shennong versus all:
@@ -65,5 +65,5 @@ if (requireNamespace("Seurat", quietly = TRUE)) {
 #> # A tibble: 1 × 8
 #>   collection       type  result_id analysis method created_at      n_rows source
 #>   <chr>            <chr> <chr>     <chr>    <chr>  <chr>            <int> <chr> 
-#> 1 shennong.results de    default   de       wilcox 2026-11-23 10:…      0 NA    
+#> 1 shennong.results de    default   de       wilcox 2026-11-30 12:…      0 NA    
 ```

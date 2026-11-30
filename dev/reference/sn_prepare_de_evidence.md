@@ -51,9 +51,9 @@ if (requireNamespace("Seurat", quietly = TRUE)) {
   evidence <- sn_prepare_de_evidence(obj, de_result_id = "celltype_markers", n_genes = 3)
   names(evidence)
 }
-#> INFO [2026-11-23 10:55:21] Initializing Seurat object for project: Shennong.
-#> INFO [2026-11-23 10:55:21] Running QC metrics for human.
-#> INFO [2026-11-23 10:55:21] Seurat object initialization complete.
+#> INFO [2026-11-30 12:01:24] Initializing Seurat object for project: Shennong.
+#> INFO [2026-11-30 12:01:24] Running QC metrics for human.
+#> INFO [2026-11-30 12:01:24] Seurat object initialization complete.
 #> [1] "task"                "source_de_result_id" "summary"            
 #> [4] "top_markers"         "top_marker_table"    "caveats"            
 ```
