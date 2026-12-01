@@ -1,6 +1,22 @@
 # Shennong Modernization Decisions
 
-Last updated: 2026-11-19
+Last updated: 2026-12-01
+
+## Sample design, assay coverage and R bundle readback
+
+Three public helpers are admitted to the API baseline. `sn_check_sample_design()`
+reports biological replicates, model rank and contrast direction before
+fitting. `sn_get_feature_coverage()` identifies the measured denominator
+from each physical assay layer. They take their inputs from the same sample
+metadata and feature/cell identities available to the analysis workflows.
+
+`sn_read_result_bundle()` restores and validates the JSON-compatible native
+bundle. The optional `shennong.dev/r-structure/v1` record describes container
+types, table structure and vector labels alongside the existing v1 array
+extension. The public JSON result paths and array schema stay compatible
+with value-only and array-aware consumers. Historical files can restore
+the identities actually recorded in them. Executable R model objects remain
+external artifacts. No new dependency is required.
 
 ## 2026-11-19: Preserve input identities across storage, inference and rendering
 

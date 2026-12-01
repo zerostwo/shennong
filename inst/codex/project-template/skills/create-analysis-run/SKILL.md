@@ -39,7 +39,10 @@ convention and traceable inputs.
 
 1. Determine the analysis topic and next version number.
 2. Create `runs/<run_id>/`.
-3. Record inputs, scripts, and config references for the run.
+3. Record inputs, scripts, and config references for the run. For replicated
+   comparisons save the output of `sn_check_sample_design()` alongside the
+   requested contrast. For multi-assay panels record `sn_get_feature_coverage()`
+   for the requested features and layers.
 4. Execute formal scripts against that run context.
 5. Update `memory/Status.md` with the run ID and purpose.
 

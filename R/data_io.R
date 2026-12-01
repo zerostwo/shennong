@@ -198,12 +198,15 @@ sn_list_10x_paths <- function(path,
 .sn_select_10x_path <- function(info, path_type = c("outs", "filtered", "raw", "filtered_h5", "raw_h5", "metrics")) {
   path_type <- match.arg(path_type)
 
+  if (path_type %in% c("filtered_h5", "raw_h5")) {
+    file_name <- sub("_h5$", "_feature_bc_matrix.h5", path_type)
+    candidate <- file.path(info$outs_path, file_name)
+    return(if (file.exists(candidate) && !dir.exists(candidate)) candidate else NULL)
+  }
   switch(path_type,
     outs = info$outs_path %||% NULL,
     filtered = info$filtered_path %||% NULL,
     raw = info$raw_path %||% NULL,
-    filtered_h5 = if (!is_null(info$filtered_path) && file.exists(info$filtered_path) && !dir.exists(info$filtered_path)) info$filtered_path else NULL,
-    raw_h5 = if (!is_null(info$raw_path) && file.exists(info$raw_path) && !dir.exists(info$raw_path)) info$raw_path else NULL,
     metrics = info$metrics_path %||% NULL
   )
 }
@@ -219,6 +222,7 @@ sn_list_10x_paths <- function(path,
     return(format)
   }
   format <- tolower(format)
+  if (identical(format, "rda")) return("rdata")
   if (identical(format, "qs")) {
     stop("The .qs format is no longer supported; use .qs2 instead. ",
          "Existing files must be converted, not renamed.", call. = FALSE)
@@ -302,7 +306,7 @@ sn_list_10x_paths <- function(path,
   } else if (all(any(grepl("matrix.mtx$", files)) && any(grepl("barcodes.tsv$", files)) && any(grepl("features.tsv$", files)))) {
     .sn_log_info("Detected STARsolo format in directory: {path}.")
     return("starsolo")
-  } else if (any(grepl("val$", files))) {
+  } else if (all(c("version", "shape", "idxptr") %in% files) || any(grepl("val$", files))) {
     .sn_log_info("Detected BPCells format in directory: {path}.")
     return("bpcells")
   } else if (any(grepl("filtered_feature_bc_matrix.h5$", files))) {

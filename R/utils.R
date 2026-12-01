@@ -608,7 +608,21 @@ check_installed_github <- function(pkg, repo, reason = NULL) {
     return(layer)
   }
 
-  grep(pattern = paste0("^", layer, "(\\.|$)"), x = assay_layers, value = TRUE)
+  assay_layers[startsWith(assay_layers, paste0(layer, "."))]
+}
+
+.sn_validate_layer_overlap <- function(mats) {
+  cells <- lapply(mats, colnames)
+  if (!anyDuplicated(unlist(cells, use.names = FALSE))) return(invisible(TRUE))
+  for (i in seq_along(mats)) {
+    for (j in seq_len(i - 1L)) {
+      if (length(intersect(cells[[i]], cells[[j]])) &&
+          length(intersect(rownames(mats[[i]]), rownames(mats[[j]])))) {
+        stop("Selected layers overlap for the same cells and features. Select a physical layer explicitly.", call. = FALSE)
+      }
+    }
+  }
+  invisible(TRUE)
 }
 
 .sn_combine_seurat_layers <- function(object, assay = "RNA", layers) {
@@ -616,8 +630,9 @@ check_installed_github <- function(pkg, repo, reason = NULL) {
     .sn_as_sparse_matrix(SeuratObject::LayerData(object = object, assay = assay, layer = current_layer))
   })
 
+  .sn_validate_layer_overlap(mats)
   feature_names <- unique(unlist(lapply(mats, rownames), use.names = FALSE))
-  cell_names <- colnames(object)
+  cell_names <- intersect(colnames(object), unlist(lapply(mats, colnames), use.names = FALSE))
   feature_index <- stats::setNames(seq_along(feature_names), feature_names)
   cell_index <- stats::setNames(seq_along(cell_names), cell_names)
 

@@ -206,7 +206,7 @@ sn_plot_reference_projection <- function(object, result_id = "annotation", reduc
   color_by <- match.arg(color_by)
   .sn_validate_seurat_object(object)
   result <- sn_get_result(object, "annotation", result_id)
-  cells <- result$tables$cells
+  cells <- result$tables$cells %||% result$tables$primary
   if (!all(c("cell", color_by) %in% names(cells))) stop("Annotation cell table lacks projection labels.", call. = FALSE)
   reduction <- reduction %||% SeuratObject::DefaultDimReduc(object)
   coordinates <- as.data.frame(Seurat::Embeddings(object[[reduction]])[, 1:2, drop = FALSE]); names(coordinates) <- c("dim1", "dim2"); coordinates$cell <- rownames(coordinates)

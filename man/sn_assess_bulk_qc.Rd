@@ -35,4 +35,6 @@ Computes library size, detected features, expression distributions, sample
 PCA, sample correlations, and robust multivariate outlier flags. The
 analysis-scale expression of the selected variable features is retained in
 \code{tables$expression} for auditable sample-to-sample scatter plots.
+Empty count libraries are flagged. Mean correlations include only informative
+peers and are missing when no peer has a defined correlation.
 }

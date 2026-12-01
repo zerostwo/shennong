@@ -123,6 +123,8 @@
 #' PCA, sample correlations, and robust multivariate outlier flags. The
 #' analysis-scale expression of the selected variable features is retained in
 #' `tables$expression` for auditable sample-to-sample scatter plots.
+#' Empty count libraries are flagged. Mean correlations include only informative
+#' peers and are missing when no peer has a defined correlation.
 #'
 #' @param object A feature-by-sample matrix, a `SummarizedExperiment`, or a list
 #'   containing `counts`/`expression` and optional `metadata`.
@@ -143,13 +145,23 @@ sn_assess_bulk_qc <- function(object, metadata = NULL, assay = NULL,
   keep <- names(sort(variance, decreasing = TRUE))[seq_len(min(length(variance), as.integer(top_variable)))]
   pca <- stats::prcomp(t(expression[keep, , drop = FALSE]), center = TRUE, scale. = FALSE)
   pca_table <- tibble::as_tibble(pca$x[, seq_len(min(10L, ncol(pca$x))), drop = FALSE], rownames = "sample")
-  correlation <- stats::cor(expression[keep, , drop = FALSE], use = "pairwise.complete.obs")
+  selected <- expression[keep, , drop = FALSE]
+  variable_samples <- apply(selected, 2L, function(x) length(x) > 1L && max(x) > min(x))
+  correlation <- matrix(NA_real_, ncol(selected), ncol(selected),
+                        dimnames = list(colnames(selected), colnames(selected)))
+  if (any(variable_samples)) {
+    correlation[variable_samples, variable_samples] <- stats::cor(selected[, variable_samples, drop = FALSE])
+  }
+  peers <- correlation
+  diag(peers) <- NA_real_
+  mean_correlation <- colMeans(peers, na.rm = TRUE)
+  mean_correlation[is.nan(mean_correlation)] <- NA_real_
   sample_table <- tibble::tibble(
     sample = colnames(input$matrix),
     library_size = colSums(input$matrix),
     detected_features = colSums(input$matrix > 0),
     median_expression = apply(expression, 2L, stats::median),
-    mean_correlation = (colSums(correlation) - 1) / pmax(1, ncol(correlation) - 1)
+    mean_correlation = mean_correlation
   )
   robust_z <- function(x) {
     spread <- stats::mad(x, constant = 1, na.rm = TRUE)
@@ -159,8 +171,10 @@ sn_assess_bulk_qc <- function(object, metadata = NULL, assay = NULL,
   sample_table$library_z <- robust_z(log1p(sample_table$library_size))
   sample_table$detected_z <- robust_z(sample_table$detected_features)
   sample_table$correlation_z <- robust_z(sample_table$mean_correlation)
-  sample_table$outlier <- abs(sample_table$library_z) > outlier_z |
-    abs(sample_table$detected_z) > outlier_z | sample_table$correlation_z < -outlier_z
+  empty_library <- isTRUE(input$is_counts) & sample_table$library_size == 0
+  sample_table$outlier <- empty_library | abs(sample_table$library_z) > outlier_z |
+    abs(sample_table$detected_z) > outlier_z |
+    (is.finite(sample_table$correlation_z) & sample_table$correlation_z < -outlier_z)
   distribution <- dplyr::bind_rows(lapply(seq_len(ncol(expression)), function(index) {
     values <- stats::quantile(expression[, index], probs = c(0, .25, .5, .75, 1), na.rm = TRUE)
     tibble::tibble(sample = colnames(expression)[index], quantile = names(values), expression = as.numeric(values))
@@ -1209,6 +1223,10 @@ sn_run_wgcna <- function(object, metadata = NULL, traits = NULL, power = NULL,
 
 #' Run Cox proportional-hazards models for bulk features
 #'
+#' The cumulative-hazard table uses the negative log of the Kaplan-Meier
+#' survival estimate and reverses the endpoints of its confidence interval.
+#' A zero survival probability has no finite transform and is reported as NA.
+#'
 #' @param object Bulk input accepted by `sn_assess_bulk_qc()`.
 #' @param time,event Metadata columns containing follow-up time and event status.
 #' @param features Expression features or numeric metadata columns.
@@ -1367,26 +1385,20 @@ sn_run_survival <- function(object, time, event, features, covariates = NULL,
   log_rank <- dplyr::bind_rows(log_rank_rows)
   log_rank$adjusted_p_value <- stats::p.adjust(log_rank$p_value, method = "BH")
   curves <- dplyr::bind_rows(curve_rows)
+  if (!nrow(curves)) curves <- .sn_survival_empty_curve()
   risk <- dplyr::bind_rows(risk_rows)
   if (nrow(risk) == 0L) risk <- .sn_survival_empty_risk()
-  cumulative_hazard <- if (nrow(curves) == 0L) {
-    tibble::tibble(
-      feature = character(), group = character(), time = numeric(), cumulative_hazard = numeric(),
-      conf_low = numeric(), conf_high = numeric(), cutpoint = numeric(), group_method = character()
-    )
-  } else {
-    dplyr::transmute(
-      curves,
-      feature = .data$feature,
-      group = .data$group,
-      time = .data$time,
-      cumulative_hazard = -log(pmax(.data$survival, .Machine$double.xmin)),
-      conf_low = -log(pmax(.data$conf_high, .Machine$double.xmin)),
-      conf_high = -log(pmax(.data$conf_low, .Machine$double.xmin)),
-      cutpoint = .data$cutpoint,
-      group_method = .data$group_method
-    )
+  # At zero survival the cumulative hazard has no finite value.
+  neg_log <- function(probability) {
+    probability[!is.na(probability) & probability == 0] <- NA_real_
+    -log(probability)
   }
+  cumulative_hazard <- tibble::tibble(
+    feature = curves$feature, group = curves$group, time = curves$time,
+    cumulative_hazard = neg_log(curves$survival),
+    conf_low = neg_log(curves$conf_high), conf_high = neg_log(curves$conf_low),
+    cutpoint = curves$cutpoint, group_method = curves$group_method
+  )
   models$.kaplan_meier <- km_models
   models$.proportional_hazards <- ph_models
   result <- .sn_bulk_result(
@@ -1430,8 +1442,10 @@ sn_run_survival <- function(object, time, event, features, covariates = NULL,
 
 #' Associate bulk features with clinical variables
 #'
-#' Numeric clinical variables use linear models; two-level categorical variables
-#' use Welch tests and multi-level variables use ANOVA.
+#' Numeric clinical variables use linear models. An unadjusted comparison of
+#' two levels uses Welch's test. The effect and signed statistic both use the
+#' second factor level (numerator) minus the first (reference). Adjusted or
+#' multilevel categorical models use an omnibus F test.
 #'
 #' @param object Bulk input accepted by `sn_assess_bulk_qc()`.
 #' @param features Expression features or numeric metadata columns.
@@ -1450,31 +1464,39 @@ sn_run_clinical_association <- function(object, features, clinical_vars, covaria
   missing <- setdiff(c(clinical_vars, covariates), colnames(input$metadata))
   if (length(missing) > 0L) stop("Clinical metadata column(s) missing: ", paste(missing, collapse = ", "), ".", call. = FALSE)
   feature_data <- .sn_bulk_feature_data(input, features)
-  data <- cbind(input$metadata, feature_data)
+  aliases <- sprintf(".adjust_%d", seq_along(covariates))
+  formula <- stats::reformulate(c(".clinical", aliases), response = ".feature")
   rows <- list()
   index <- 0L
   for (feature in features) for (clinical in clinical_vars) {
     index <- index + 1L
-    subset <- data[, c(feature, clinical, covariates), drop = FALSE]
-    colnames(subset)[1:2] <- c(".feature", ".clinical")
+    subset <- input$metadata[, covariates, drop = FALSE]
+    names(subset) <- aliases
+    subset$.feature <- feature_data[[feature]]
+    subset$.clinical <- input$metadata[[clinical]]
+    subset <- subset[stats::complete.cases(subset), , drop = FALSE]
+    numerator <- reference <- NA_character_
+    if (!is.numeric(subset$.clinical)) {
+      subset$.clinical <- factor(subset$.clinical)
+      if (nlevels(subset$.clinical) == 2L) {
+        reference <- levels(subset$.clinical)[1L]
+        numerator <- levels(subset$.clinical)[2L]
+      }
+    }
     if (is.numeric(subset$.clinical)) {
-      formula <- stats::as.formula(paste0(".feature ~ .clinical", if (length(covariates)) paste0(" + ", paste(covariates, collapse = " + ")) else ""))
       fit <- stats::lm(formula, data = subset)
       coefficient <- summary(fit)$coefficients[".clinical", ]
       rows[[index]] <- tibble::tibble(feature = feature, clinical_variable = clinical, test = "linear_model",
         estimate = unname(coefficient[["Estimate"]]), statistic = unname(coefficient[["t value"]]),
         p_value = unname(coefficient[["Pr(>|t|)"]]), n = stats::nobs(fit))
-    } else if (nlevels(factor(subset$.clinical)) == 2L && length(covariates) == 0L) {
-      subset$.clinical <- factor(subset$.clinical)
+    } else if (!is.na(numerator) && length(covariates) == 0L) {
       fit <- stats::t.test(.feature ~ .clinical, data = subset)
       estimate <- unname(diff(fit$estimate))
       rows[[index]] <- tibble::tibble(feature = feature, clinical_variable = clinical,
-        test = "welch_t", estimate = estimate, statistic = unname(fit$statistic),
+        test = "welch_t", estimate = estimate, statistic = -unname(fit$statistic),
         p_value = fit$p.value, n = sum(stats::complete.cases(subset)))
     } else {
-      subset$.clinical <- factor(subset$.clinical)
-      formula <- stats::as.formula(paste0(".feature ~ .clinical", if (length(covariates)) paste0(" + ", paste(covariates, collapse = " + ")) else ""))
-      fit <- stats::lm(formula, data = subset)
+      fit <- stats::lm(formula, data = subset, contrasts = list(.clinical = "contr.treatment"))
       anova_table <- stats::drop1(fit, scope = ~.clinical, test = "F")[".clinical", , drop = FALSE]
       clinical_coefficients <- grep("^\\.clinical", names(stats::coef(fit)), value = TRUE)
       coefficient <- if (nlevels(subset$.clinical) == 2L && length(clinical_coefficients) == 1L) {
@@ -1487,6 +1509,8 @@ sn_run_clinical_association <- function(object, features, clinical_vars, covaria
         estimate = unname(coefficient), statistic = unname(anova_table[["F value"]][[1]]),
         p_value = unname(anova_table[["Pr(>F)"]][[1]]), n = stats::nobs(fit))
     }
+    rows[[index]]$numerator <- numerator
+    rows[[index]]$reference <- reference
   }
   table <- dplyr::bind_rows(rows)
   table$adjusted_p_value <- stats::p.adjust(table$p_value, method = "BH")

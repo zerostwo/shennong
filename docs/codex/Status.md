@@ -1,6 +1,6 @@
 # Shennong Maintainer Status
 
-Last updated: 2026-11-19
+Last updated: 2026-12-01
 
 This file describes what is true now. Git history and `docs/codex/archive/`
 hold point-in-time evidence, `Decisions.md` holds durable rationale, and
@@ -41,18 +41,30 @@ hold point-in-time evidence, `Decisions.md` holds durable rationale, and
   fixture under `SHENNONG_REAL_DATA_DIR` to cover the single initial skip.
   Totals count each file once.
 
-## Package audit repairs on the integration branch
+## Analysis, measurement and result integrity
 
-The repaired workflows preserve the original sample, cell group, gene and
-matrix identities across DE, annotation and storage. QS2 checks BPCells
-content on read. The CITE-seq cache follows ADT changes and checkpoint reuse
-checks the serialized caller object. Slingshot/tradeSeq respects its resolved seed.
-Plotting regressions exercise ggplot builds, PDF output and font embedding.
+Sample-design diagnostics expose retained biological units, pairing, design
+rank and directed contrasts for sample-level comparisons. Feature coverage
+reports the measured denominator per physical assay layer. The R Result Bundle
+reader validates provenance and restores recorded identities from local JSON.
+Regression coverage includes composition row order, Propeller coefficient
+selection, joint limma fits, cumulative-hazard bounds, metadata ownership,
+reference projections and file-format round trips.
 
-The regression cases cover the 35 findings from the November 19 audit,
-including historical Result Bundle consumers and direct backend comparisons.
-This describes the integration branch. Publication follows the main-branch
-CI and pkgdown workflows.
+In the local Kotliarov RNA/counts fixture, the installed package found 10
+samples per response group, independent groups and 18 residual degrees of
+freedom. Per-sample coverage for three genes and one absent feature matched
+the original 2,000-cell matrix. After pseudobulk QC on the 20 samples, both
+the R reader and an independent Python JSON reader recovered all 2,000 PCA
+centering labels in order, with maximum absolute numerical error below
+`6e-15`.
+
+The December 1 source suite passed 6,812 assertions across 883 tests in 81
+files, with zero failures, errors or skips. The 17 warnings matched the audit
+baseline. The five new regression files contributed 158 passing assertions.
+The source tarball passed `R CMD check --no-manual --no-tests`, including
+examples and vignette rebuilding, with eight optional Suggests unavailable.
+The full local pkgdown rebuild passed reference, article and NEWS readback.
 
 ## Atlas figure styles
 

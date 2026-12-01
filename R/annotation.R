@@ -145,12 +145,15 @@
     store_prediction_scores = TRUE,
     verbose = FALSE
   )
-  transferred <- do.call(sn_transfer_labels, utils::modifyList(defaults, backend_control, keep.null = TRUE))
-  label_col <- paste0(prefix, "_label")
-  score_col <- paste0(prefix, "_score")
-  labels <- as.character(transferred[[label_col, drop = TRUE]])
-  scores <- if (score_col %in% colnames(transferred[[]])) {
-    as.numeric(transferred[[score_col, drop = TRUE]])
+  args <- utils::modifyList(defaults, backend_control, keep.null = TRUE)
+  transferred <- do.call(sn_transfer_labels, args)
+  id <- args$result_id %||% args$prediction_prefix %||% "label_transfer"
+  result <- sn_get_result(transferred, "annotation", id)
+  primary <- result$tables$primary
+  rows <- match(colnames(transferred), primary$cell)
+  labels <- primary$prediction[rows]
+  scores <- if ("prediction_score" %in% names(primary)) {
+    primary$prediction_score[rows]
   } else {
     rep(NA_real_, ncol(transferred))
   }
@@ -161,7 +164,7 @@
     method = method,
     reference_coverage = NA_real_
   )
-  raw_columns <- grep(paste0("^", prefix, "_"), colnames(transferred[[]]), value = TRUE)
+  raw_columns <- result$parameters$prediction_columns
   raw_predictions <- tibble::as_tibble(transferred[[]][, raw_columns, drop = FALSE], rownames = "cell")
   list(
     object = transferred,
@@ -930,10 +933,11 @@ sn_review_annotation <- function(x, result_id = "annotation", low_confidence_onl
   if (!identical(result$analysis_type, "annotation")) {
     stop("`x` is not an annotation result.", call. = FALSE)
   }
-  cells <- result$tables$cells %||% tibble::tibble()
+  cells <- result$tables$cells %||% result$tables$primary
   clusters <- result$tables$clusters %||% tibble::tibble()
   if (isTRUE(low_confidence_only)) {
-    if ("low_confidence" %in% colnames(cells)) cells <- cells[cells$low_confidence, , drop = FALSE]
+    flagged <- cells[["low_confidence"]] %||% rep(FALSE, nrow(cells))
+    cells <- cells[which(flagged), , drop = FALSE]
     if ("low_confidence" %in% colnames(clusters)) clusters <- clusters[clusters$low_confidence, , drop = FALSE]
   }
   list(

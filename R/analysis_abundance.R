@@ -84,7 +84,8 @@
   list(summary = table, contributions = contributions)
 }
 
-.sn_propeller_design <- function(inputs, sample_by, condition_by, design, contrast, sample_order) {
+.sn_propeller_design <- function(inputs, sample_by, condition_by, design, contrast, sample_order,
+                                 check_rank = TRUE) {
   design_data <- inputs$sample_info
   rownames(design_data) <- as.character(design_data[[sample_by]])
   design_data <- design_data[sample_order, , drop = FALSE]
@@ -99,31 +100,26 @@
   } else if (is.character(design)) {
     missing <- setdiff(design, colnames(inputs$metadata))
     if (length(missing) > 0L) stop("Design covariate(s) were not found: ", paste(missing, collapse = ", "), ".", call. = FALSE)
-    for (column in design) {
-      .sn_validate_constant_within_sample(inputs$metadata, sample_col = sample_by, group_col = column)
-      values <- tapply(inputs$metadata[[column]], inputs$metadata[[sample_by]], function(value) value[[1]])
-      design_data[[column]] <- unname(values[rownames(design_data)])
-    }
-    formula <- stats::as.formula(paste("~ 0 + .sn_condition", paste(design, collapse = " + "), sep = if (length(design)) " + " else ""))
+    # sample_info already has the verified, typed sample-level covariates.
+    formula <- stats::reformulate(c(".sn_condition", design), intercept = FALSE)
     condition_prefix <- ".sn_condition"
   } else {
     stop("`design` must be NULL, a formula, or a character vector of sample-level covariates.", call. = FALSE)
   }
   matrix <- stats::model.matrix(formula, data = design_data)
-  if (qr(matrix)$rank < ncol(matrix)) {
+  if (check_rank && qr(matrix)$rank < ncol(matrix)) {
     stop("The abundance design matrix is not full rank.", call. = FALSE)
   }
+  term_labels <- attr(stats::terms(formula), "term.labels")
+  condition_term <- match(deparse1(as.name(condition_prefix), backtick = TRUE), term_labels)
   locate <- function(level) {
-    candidates <- c(
-      paste0(condition_prefix, level),
-      make.names(paste0(condition_prefix, level))
-    )
-    hit <- which(colnames(matrix) %in% candidates)
-    if (length(hit) == 0L) integer() else hit[[1]]
+    # A nuisance term can have the same printed name as a condition coefficient.
+    which(attr(matrix, "assign") == condition_term &
+            colnames(matrix) == paste0(term_labels[condition_term], level))
   }
   case_column <- locate(contrast[[1]])
   control_column <- locate(contrast[[2]])
-  if (length(case_column) == 0L || length(control_column) == 0L) {
+  if (length(case_column) != 1L || length(control_column) != 1L) {
     stop("The abundance design must contain separate no-intercept coefficients for both contrast groups.", call. = FALSE)
   }
   contrast_vector <- rep(0, ncol(matrix))
@@ -389,7 +385,7 @@ sn_test_abundance <- function(object,
     )
     primary <- dplyr::left_join(summaries$summary, backend$statistics, by = "feature")
     raw <- backend$raw
-    design_table <- tibble::as_tibble(backend$design$sample_data, rownames = sample_by)
+    design_table <- tibble::as_tibble(backend$design$sample_data)
   } else if (identical(method, "permutation")) {
     if (!is_null(design)) {
       stop(

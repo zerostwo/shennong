@@ -10,6 +10,23 @@
   paste0(prefix, "_", .sn_metadata_suffix(cells))
 }
 
+.sn_record_label_transfer <- function(object, metadata, prefix, result_id, method, label_by, compatibility) {
+  occupied <- names(object[[]])
+  used <- names(object@misc$label_transfer)
+  endings <- substring(names(metadata), nchar(prefix) + 1L)
+  candidate <- prefix
+  suffix <- 1L
+  while (candidate %in% used || any(paste0(candidate, endings) %in% occupied)) {
+    suffix <- suffix + 1L
+    candidate <- paste0(prefix, ".", suffix)
+  }
+  names(metadata) <- paste0(candidate, endings)
+  object <- SeuratObject::AddMetaData(object, metadata = metadata)
+  compatibility$prediction_columns <- names(metadata)
+  object@misc$label_transfer[[candidate]] <- compatibility
+  .sn_store_label_transfer_result(object, candidate, result_id, method, label_by, names(metadata))
+}
+
 .sn_transfer_labels_scanvi <- function(object,
                                        reference,
                                        label_by,
@@ -109,26 +126,19 @@
   query_predictions <- combined[[prediction_col, drop = TRUE]][query_cells]
   metadata <- data.frame(row.names = colnames(object))
   metadata[[paste0(prediction_prefix, "_label")]] <- as.character(query_predictions)
-  object <- Seurat::AddMetaData(object = object, metadata = metadata)
-  object@misc$label_transfer[[prediction_prefix]] <- list(
+  compatibility <- list(
     method = method_name,
     label_by = label_by,
     label_col = label_by,
     batch_by = batch_by,
     transfer_label_by = transfer_label_by,
     unlabeled_category = unlabeled_category,
-    prediction_columns = colnames(metadata),
     run_dir = combined@misc$integration$run_dir %||% NULL,
     output_h5ad = combined@misc$integration$output_h5ad %||% NULL,
     transfer_control = transfer_control
   )
-  object <- .sn_store_label_transfer_result(
-    object = object,
-    prediction_prefix = prediction_prefix,
-    result_id = result_id,
-    method = method_name,
-    label_by = label_by,
-    prediction_columns = colnames(metadata)
+  object <- .sn_record_label_transfer(
+    object, metadata, prediction_prefix, result_id, method_name, label_by, compatibility
   )
 
   if (isTRUE(return_anchors)) {
@@ -594,20 +604,13 @@ sn_prepare_label_transfer_reference <- function(object,
     metadata[[paste0(prediction_prefix, "_raw_label")]] <- mapped_coldata$coral_labels
   }
 
-  object <- Seurat::AddMetaData(object, metadata = metadata)
-  object@misc$label_transfer[[prediction_prefix]] <- list(
+  compatibility <- list(
     method = "coralysis",
     label_col = label_col,
-    prediction_columns = colnames(metadata),
     transfer_control = transfer_control
   )
-  object <- .sn_store_label_transfer_result(
-    object = object,
-    prediction_prefix = prediction_prefix,
-    result_id = result_id,
-    method = "coralysis",
-    label_by = label_col,
-    prediction_columns = colnames(metadata)
+  object <- .sn_record_label_transfer(
+    object, metadata, prediction_prefix, result_id, "coralysis", label_col, compatibility
   )
 
   if (isTRUE(return_anchors)) {
@@ -640,11 +643,12 @@ sn_prepare_label_transfer_reference <- function(object,
 #'   requires a trained Coralysis reference stored under
 #'   \code{reference@misc$coralysis}; \code{"scanvi"} and \code{"scarches"} use
 #'   the scVI-family pixi backend.
-#' @param prediction_prefix Prefix for metadata columns added to
-#'   \code{query}. Defaults to \code{paste0(label_by, "_transfer")}.
-#' @param result_id Optional explicit result identifier. When supplied, it also
-#'   becomes the prediction metadata prefix and overrides
-#'   \code{prediction_prefix}.
+#' @param prediction_prefix Prefix for predicted metadata columns. Defaults to
+#'   the result ID. If predictions would collide with existing metadata or a
+#'   compatibility record, a numbered suffix is added to the prefix. Retrieve
+#'   the actual prefix and column names from the stored result's parameters.
+#' @param result_id Optional identifier for the stored annotation result.
+#'   Defaults to the requested prediction prefix, or \code{"label_transfer"}.
 #' @param normalization_method Normalization method passed to
 #'   \code{Seurat::FindTransferAnchors()}.
 #' @param reference_assay,query_assay Assays passed to
@@ -722,7 +726,6 @@ sn_transfer_labels <- function(object = NULL,
   result_id <- .sn_validate_result_id(
     result_id %||% prediction_prefix %||% "label_transfer"
   )
-  prediction_prefix <- prediction_prefix %||% result_id
   if (is.null(object)) {
     stop("`object` must be supplied as the query Seurat object.", call. = FALSE)
   }
@@ -736,8 +739,12 @@ sn_transfer_labels <- function(object = NULL,
   if (!is.character(label_by) || length(label_by) != 1L || !nzchar(label_by)) {
     stop("`label_by` must be a non-empty metadata column name.", call. = FALSE)
   }
+  prediction_prefix <- prediction_prefix %||% result_id
+  if (!is.character(prediction_prefix) || length(prediction_prefix) != 1L ||
+      is.na(prediction_prefix) || !nzchar(prediction_prefix)) {
+    stop("`prediction_prefix` must be a non-empty character scalar.", call. = FALSE)
+  }
   if (method == "coralysis") {
-    prediction_prefix <- prediction_prefix %||% paste0(label_by, "_coralysis")
     return(.sn_transfer_labels_coralysis(
       object = object,
       reference = reference,
@@ -754,7 +761,6 @@ sn_transfer_labels <- function(object = NULL,
     ))
   }
   if (method %in% c("scanvi", "scarches")) {
-    prediction_prefix <- prediction_prefix %||% paste0(label_by, "_", method)
     return(.sn_transfer_labels_scanvi(
       object = object,
       reference = reference,
@@ -777,7 +783,6 @@ sn_transfer_labels <- function(object = NULL,
 
   ref_labels <- reference[[label_by, drop = TRUE]]
   names(ref_labels) <- colnames(reference)
-  prediction_prefix <- prediction_prefix %||% paste0(label_by, "_transfer")
 
   anchors <- .sn_find_transfer_anchors_backend(
     reference = reference,
@@ -828,23 +833,16 @@ sn_transfer_labels <- function(object = NULL,
     }
   }
 
-  object <- Seurat::AddMetaData(object, metadata = metadata)
-  object@misc$label_transfer[[prediction_prefix]] <- list(
+  compatibility <- list(
     label_by = label_by,
     label_col = label_by,
     normalization_method = normalization_method,
     reduction = reduction,
     dims = dims,
-    features = features,
-    prediction_columns = colnames(metadata)
+    features = features
   )
-  object <- .sn_store_label_transfer_result(
-    object = object,
-    prediction_prefix = prediction_prefix,
-    result_id = result_id,
-    method = "seurat",
-    label_by = label_by,
-    prediction_columns = colnames(metadata)
+  object <- .sn_record_label_transfer(
+    object, metadata, prediction_prefix, result_id, "seurat", label_by, compatibility
   )
 
   if (isTRUE(return_anchors)) {

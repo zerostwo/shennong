@@ -1,7 +1,7 @@
 {
   "schema_version": "shennong.public-api-parameters/v1",
   "package_version": "0.3.0.9000",
-  "function_count": 277,
+  "function_count": 280,
   "generation_rule": "Every exported sn_* formal is inventoried. Selector values require one case each; other minimum_cases are planning requirements, not evidence that those cases have already passed.",
   "functions": [
     {
@@ -1967,6 +1967,97 @@
           "default": "FALSE",
           "selector_values": null,
           "minimum_cases": 2
+        }
+      ]
+    },
+    {
+      "function_name": "sn_check_sample_design",
+      "runtime_classified": true,
+      "formal_digest": "4e2e124a34470e863a42327038449967bdbbad1c76207ff6c0dcdc8fec3fe25d",
+      "parameters": [
+        {
+          "name": "object",
+          "class": "required",
+          "default": "<required>",
+          "selector_values": null,
+          "minimum_cases": 2
+        },
+        {
+          "name": "sample_by",
+          "class": "required",
+          "default": "<required>",
+          "selector_values": null,
+          "minimum_cases": 2
+        },
+        {
+          "name": "condition_by",
+          "class": "required",
+          "default": "<required>",
+          "selector_values": null,
+          "minimum_cases": 2
+        },
+        {
+          "name": "contrast",
+          "class": "required",
+          "default": "<required>",
+          "selector_values": null,
+          "minimum_cases": 2
+        },
+        {
+          "name": "workflow",
+          "class": "selector",
+          "default": "c(\"pseudobulk\", \"abundance\", \"program\")",
+          "selector_values": ["pseudobulk", "abundance", "program"],
+          "minimum_cases": 3
+        },
+        {
+          "name": "subset_by",
+          "class": "nullable",
+          "default": "NULL",
+          "selector_values": null,
+          "minimum_cases": 3
+        },
+        {
+          "name": "min_cells",
+          "class": "nullable",
+          "default": "NULL",
+          "selector_values": null,
+          "minimum_cases": 3
+        },
+        {
+          "name": "design",
+          "class": "nullable",
+          "default": "NULL",
+          "selector_values": null,
+          "minimum_cases": 3
+        },
+        {
+          "name": "method",
+          "class": "nullable",
+          "default": "NULL",
+          "selector_values": null,
+          "minimum_cases": 3
+        },
+        {
+          "name": "assay",
+          "class": "character",
+          "default": "\"RNA\"",
+          "selector_values": null,
+          "minimum_cases": 1
+        },
+        {
+          "name": "layer",
+          "class": "character",
+          "default": "\"counts\"",
+          "selector_values": null,
+          "minimum_cases": 1
+        },
+        {
+          "name": "source_result_id",
+          "class": "nullable",
+          "default": "NULL",
+          "selector_values": null,
+          "minimum_cases": 3
         }
       ]
     },
@@ -4047,6 +4138,55 @@
         },
         {
           "name": "p_adjusted_cutoff",
+          "class": "nullable",
+          "default": "NULL",
+          "selector_values": null,
+          "minimum_cases": 3
+        }
+      ]
+    },
+    {
+      "function_name": "sn_get_feature_coverage",
+      "runtime_classified": true,
+      "formal_digest": "bfa400d4cc4c22ec0b3ff91e21c9daef5c64d6ca46b23f852a17d2ad2b874f3e",
+      "parameters": [
+        {
+          "name": "object",
+          "class": "required",
+          "default": "<required>",
+          "selector_values": null,
+          "minimum_cases": 2
+        },
+        {
+          "name": "features",
+          "class": "required",
+          "default": "<required>",
+          "selector_values": null,
+          "minimum_cases": 2
+        },
+        {
+          "name": "assay",
+          "class": "nullable",
+          "default": "NULL",
+          "selector_values": null,
+          "minimum_cases": 3
+        },
+        {
+          "name": "layer",
+          "class": "nullable",
+          "default": "NULL",
+          "selector_values": null,
+          "minimum_cases": 3
+        },
+        {
+          "name": "sample_by",
+          "class": "nullable",
+          "default": "NULL",
+          "selector_values": null,
+          "minimum_cases": 3
+        },
+        {
+          "name": "group_by",
           "class": "nullable",
           "default": "NULL",
           "selector_values": null,
@@ -11923,6 +12063,27 @@
           "default": "<required>",
           "selector_values": null,
           "minimum_cases": 1
+        }
+      ]
+    },
+    {
+      "function_name": "sn_read_result_bundle",
+      "runtime_classified": true,
+      "formal_digest": "3d910e56f20d1e12a76fa4f354ff3fd511b1ae755a1d20232f5c30202a2d378e",
+      "parameters": [
+        {
+          "name": "path",
+          "class": "required",
+          "default": "<required>",
+          "selector_values": null,
+          "minimum_cases": 2
+        },
+        {
+          "name": "expected_sha256",
+          "class": "nullable",
+          "default": "NULL",
+          "selector_values": null,
+          "minimum_cases": 3
         }
       ]
     },

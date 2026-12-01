@@ -280,14 +280,15 @@ sn_plot_spatial <- function(object, group_by = NULL, spatial_cols = NULL, point_
 
 #' Plot expression or numeric metadata in spatial coordinates
 #'
-#' Features share one continuous scale across all panels. Assay/layer selection
-#' is exact: a missing layer errors instead of falling back to counts. Missing
-#' requested features warn; no available features is an error. Numeric metadata
-#' takes precedence over a gene with the same name.
+#' Features share one continuous scale across all panels. A base layer name
+#' selects its split layers when there is no exact match. Unknown layers error.
+#' Missing requested features warn; no available features is an error.
+#' Numeric metadata takes precedence over a gene with the same name. A cell
+#' whose physical layer lacks a feature has a missing value for that feature.
 #' @inheritParams sn_plot_spatial
 #' @param features Gene names or numeric metadata columns, in panel order.
-#' @param assay,layer Expression assay and exact layer. Metadata-only maps do
-#'   not require an expression layer.
+#' @param assay,layer Expression assay and physical or base layer name.
+#'   Metadata-only maps do not require an expression layer.
 #' @param limits Optional common color limits. Out-of-range colors are clamped;
 #'   original values remain in the plot data and exported source table.
 #' @param order Draw higher values last and missing values first.
@@ -310,20 +311,43 @@ sn_plot_spatial_feature <- function(object, features, spatial_cols = NULL,
   if (!length(features) || anyNA(features) || any(!nzchar(features))) stop("Supply non-empty `features`.", call. = FALSE)
   metadata <- object[[]]
   genes <- setdiff(features, names(metadata))
-  expression <- if (length(genes)) .sn_get_seurat_layer_data(object,
-    assay = assay %||% SeuratObject::DefaultAssay(object), layer = layer) else NULL
-  absent <- setdiff(genes, rownames(expression))
-  if (length(absent) == length(features)) stop("No requested spatial features were found.", call. = FALSE)
-  if (length(absent)) warning("Spatial features not found: ", paste(absent, collapse = ", "), call. = FALSE)
-  features <- setdiff(features, absent)
-  if (length(setdiff(features, names(metadata))) && !all(coordinates$cell %in% colnames(expression))) {
-    stop("Selected cells are missing from the requested assay/layer.", call. = FALSE)
+  expression <- list()
+  if (length(genes)) {
+    assay <- assay %||% SeuratObject::DefaultAssay(object)
+    .sn_validate_seurat_assay_layer(object, assay, layer)
+    layers <- .sn_match_seurat_layers(object, assay, layer)
+    matrices <- lapply(layers, function(name) SeuratObject::LayerData(object, assay = assay, layer = name))
+    present <- intersect(genes, unlist(lapply(matrices, rownames), use.names = FALSE))
+    absent <- setdiff(genes, present)
+    if (length(absent) == length(features)) stop("No requested spatial features were found.", call. = FALSE)
+    if (length(absent)) warning("Spatial features not found: ", paste(absent, collapse = ", "), call. = FALSE)
+    features <- setdiff(features, absent)
+    measured_cells <- unlist(lapply(matrices, colnames), use.names = FALSE)
+    if (length(present) && !all(coordinates$cell %in% measured_cells)) {
+      stop("Selected cells are missing from the requested assay/layer.", call. = FALSE)
+    }
+    for (gene in present) {
+      values <- rep(NA_real_, nrow(coordinates))
+      measured <- logical(nrow(coordinates))
+      for (mat in matrices) {
+        if (!gene %in% rownames(mat)) next
+        indices <- which(coordinates$cell %in% colnames(mat))
+        if (length(indices)) {
+          if (any(measured[indices])) {
+            stop("Selected layers overlap for requested cells and feature '", gene, "'. Select a physical layer explicitly.", call. = FALSE)
+          }
+          measured[indices] <- TRUE
+          values[indices] <- as.numeric(as.matrix(mat[gene, coordinates$cell[indices], drop = FALSE]))
+        }
+      }
+      expression[[gene]] <- values
+    }
   }
   data <- dplyr::bind_rows(lapply(features, function(feature) {
     current <- coordinates
     current$feature <- factor(feature, levels = features)
     values <- if (feature %in% names(metadata)) metadata[[feature]][match(current$cell, rownames(metadata))] else
-      as.numeric(expression[feature, current$cell])
+      expression[[feature]]
     if (!is.numeric(values)) stop("Spatial feature '", feature, "' must be numeric.", call. = FALSE)
     current$expression <- values
     current

@@ -46,6 +46,9 @@ independent biological replicates.
 Complete pairs sharing the same sample ID across conditions use a paired
 Wilcoxon test or a sample-adjusted limma model. A mixture of paired and
 unpaired samples is rejected. The result table records \code{paired}.
+Within each stratum, limma moderates variance across programs sharing
+the same finite sample/condition profiles. Fits with no residual degrees
+of freedom return a missing p-value.
 }
 \examples{
 \dontrun{

@@ -68,6 +68,9 @@ package API.
 - treat `sn_export_result_bundle()` as a local JSON handoff only. It neither
   uploads bytes nor authorizes/promotes artifacts, and credentials must never
   enter the bundle
+- read an exported file with `sn_read_result_bundle(path)` and inspect
+  `bundle$result$tables$primary`. Pass a trusted `expected_sha256` to verify
+  the file bytes. Retain the R structure metadata for named vectors and tables.
 - retain the exported `serialization` array metadata together with values:
   `shennong.dev/r-array-metadata/v1` preserves matrix dimensions, sample/feature
   labels and axis names. Value paths remain unchanged. Validate/export native

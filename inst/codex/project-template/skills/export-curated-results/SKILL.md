@@ -36,7 +36,9 @@ named.
 
 1. Confirm the source run or processed asset.
 2. Choose the correct `results/` subdirectory.
-3. Export with an explicit descriptive filename.
+3. Export with an explicit descriptive filename. For Shennong Result Bundle
+   JSON, read it back with `sn_read_result_bundle()` and compare the result ID
+   and the feature and sample labels with the source run.
 4. Record the export in `memory/Status.md` when it is part of formal project progress.
 
 ## Common Mistakes

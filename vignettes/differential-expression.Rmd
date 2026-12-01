@@ -105,15 +105,21 @@ it to `pbmc`. Pass that result to the same table getter, or use
 ## Test replicated conditions with pseudobulk
 
 Use your own multi-sample object for this recipe. It needs raw RNA counts and
-metadata columns `sample_id`, `condition`, and `cell_type`. Each `sample_id`
-must identify a biological sample with a single condition, and each condition
-needs biological replication. Do not invent sample IDs by splitting cells.
+metadata columns `sample_id`, `condition`, and `cell_type`. Use independent
+biological sample IDs or the same donor identifier for paired observations.
+Each condition needs biological replication within the selected cell type.
 
 ```{r pseudobulk, eval=FALSE}
 # study is your multi-sample Seurat object, with counts in RNA/counts.
-sample_design <- unique(study[[]][, c("sample_id", "condition")])
-stopifnot(!anyDuplicated(sample_design$sample_id))
-table(sample_design$condition)
+check <- sn_check_sample_design(
+  study, "sample_id", "condition", c("treated", "control"), workflow = "pseudobulk",
+  subset_by = "cell_type", assay = "RNA", layer = "counts", min_cells = 20
+)
+i <- match("T cell", check$summary$stratum)
+check$profiles[check$profiles$stratum == "T cell", ]
+check$matrices[[i]]
+check$contrasts[[i]]
+stopifnot(check$summary$estimable[i])
 
 study <- sn_find_de(
   study, analysis = "pseudobulk", method = "DESeq2",

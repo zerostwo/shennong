@@ -53,7 +53,7 @@ sn_plot_annotation_confidence <- function(x, result_id = "annotation", level = c
 #' @export
 sn_plot_annotation_confusion <- function(x, truth, result_id = "annotation", normalize = TRUE) {
   result <- .sn_resolve_annotation_result(x, result_id)
-  cells <- result$tables$cells %||% tibble::tibble()
+  cells <- result$tables$cells %||% result$tables$primary
   if (inherits(x, "Seurat") && is.character(truth) && length(truth) == 1L) {
     if (!truth %in% colnames(x[[]])) {
       stop("Truth column '", truth, "' was not found in object metadata.", call. = FALSE)
