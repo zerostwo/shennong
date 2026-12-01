@@ -203,20 +203,20 @@ sn_list_results(object)
 #> # A tibble: 2 × 8
 #>   collection       type       result_id analysis method created_at n_rows source
 #>   <chr>            <chr>      <chr>     <chr>    <chr>  <chr>       <int> <chr> 
-#> 1 shennong.results qc_assess… example_… qc_asse… unkno… 2026-11-3…      1 NA    
-#> 2 shennong.results qc_assess… qc_copy   qc_asse… unkno… 2026-11-3…      1 NA
+#> 1 shennong.results qc_assess… example_… qc_asse… unkno… 2026-12-0…      1 NA    
+#> 2 shennong.results qc_assess… qc_copy   qc_asse… unkno… 2026-12-0…      1 NA
 sn_list_results(object, type = "qc_assessment")
 #> # A tibble: 2 × 8
 #>   collection       type       result_id analysis method created_at n_rows source
 #>   <chr>            <chr>      <chr>     <chr>    <chr>  <chr>       <int> <chr> 
-#> 1 shennong.results qc_assess… example_… qc_asse… unkno… 2026-11-3…      1 NA    
-#> 2 shennong.results qc_assess… qc_copy   qc_asse… unkno… 2026-11-3…      1 NA
+#> 1 shennong.results qc_assess… example_… qc_asse… unkno… 2026-12-0…      1 NA    
+#> 2 shennong.results qc_assess… qc_copy   qc_asse… unkno… 2026-12-0…      1 NA
 sn_list_results(object, include_artifacts = TRUE)
 #> # A tibble: 2 × 8
 #>   collection       type       result_id analysis method created_at n_rows source
 #>   <chr>            <chr>      <chr>     <chr>    <chr>  <chr>       <int> <chr> 
-#> 1 shennong.results qc_assess… example_… qc_asse… unkno… 2026-11-3…      1 NA    
-#> 2 shennong.results qc_assess… qc_copy   qc_asse… unkno… 2026-11-3…      1 NA
+#> 1 shennong.results qc_assess… example_… qc_asse… unkno… 2026-12-0…      1 NA    
+#> 2 shennong.results qc_assess… qc_copy   qc_asse… unkno… 2026-12-0…      1 NA
 
 qc_copy <- sn_get_result(
   object,
@@ -238,7 +238,7 @@ qc_copy$provenance
 #> 
 #> 
 #> $timestamp
-#> [1] "2026-11-30 12:01:43 UTC"
+#> [1] "2026-12-01 21:43:38 UTC"
 #> 
 #> $random_seed
 #> [1] NA
@@ -259,7 +259,7 @@ sn_list_results(object)
 #> # A tibble: 1 × 8
 #>   collection       type       result_id analysis method created_at n_rows source
 #>   <chr>            <chr>      <chr>     <chr>    <chr>  <chr>       <int> <chr> 
-#> 1 shennong.results qc_assess… example_… qc_asse… unkno… 2026-11-3…      1 NA
+#> 1 shennong.results qc_assess… example_… qc_asse… unkno… 2026-12-0…      1 NA
 ```
 
 Prefer these APIs over direct `object@misc` access. Stable result IDs
@@ -284,7 +284,7 @@ sn_list_results(object, type = "qc_assessment")
 #> # A tibble: 1 × 8
 #>   collection       type       result_id analysis method created_at n_rows source
 #>   <chr>            <chr>      <chr>     <chr>    <chr>  <chr>       <int> <chr> 
-#> 1 shennong.results qc_assess… example_… qc_asse… unkno… 2026-11-3…      1 NA
+#> 1 shennong.results qc_assess… example_… qc_asse… unkno… 2026-12-0…      1 NA
 qc_result <- sn_get_result(
   object,
   type = "qc_assessment",
@@ -321,14 +321,22 @@ bundle_path <- tempfile(fileext = ".json")
 handoff <- sn_export_result_bundle(bundle, bundle_path)
 handoff[c("size_bytes", "digest")]
 #> $size_bytes
-#> [1] 2850
+#> [1] 12931
 #> 
 #> $digest
 #> $digest$algorithm
 #> [1] "sha256"
 #> 
 #> $digest$value
-#> [1] "b6eadd2978790788c84c90718d267dfaec4aade0e28bb845a63d6b517c726a5d"
+#> [1] "bc520e9637d743f6e252a6c501bb977235f42d1c942d9e05177c2b2ec2ffef2b"
+restored <- sn_read_result_bundle(bundle_path, expected_sha256 = handoff$digest$value)
+restored$result$tables$primary
+#>          sample n_cells median_nCount median_nFeature median_percent_mt
+#> 1 SeuratProject      80           180            51.5                NA
+#>   failed_qc_fraction doublet_fraction zero_count_fraction library_score
+#> 1                 NA               NA                  NA             0
+#>   stress_score qc_score qc_label
+#> 1           NA        0     poor
 unlink(bundle_path)
 ```
 
@@ -337,45 +345,38 @@ supplied by the data owner. Artifact paths, when present, must be
 bundle-relative. The export return value includes the JSON file’s
 SHA-256 digest for the next trusted boundary to verify.
 
-Matrix and array values retain their existing JSON paths. The exported
-`serialization` section uses `shennong.dev/r-array-metadata/v1` to
-retain dimensions, axis labels, axis names, and storage types, including
-empty and singleton dimensions. Its `path` is an R indexing path:
-strings select named list entries or data-frame columns, and integers
-select unnamed entries using one-based indexing. It is not a JSON
-Pointer; data frames are serialized by row after these source paths are
-recorded. Consumers must retain this section alongside the values.
-Native R bundles remain the input to validation/export; a JSON-decoded
-list is not a replacement for the native result object. Data-frame
-columns must have non-empty, unique names so column selectors remain
-unambiguous. Ordinary lists may mix named and unnamed entries when their
-resulting JSON field keys are unique.
+The exported JSON includes array dimensions, storage types and axis
+labels in `serialization` (`shennong.dev/r-array-metadata/v1`). The
+optional top-level `r_structure` extension
+(`shennong.dev/r-structure/v1`) records the R types, names and order
+needed to read tables, list entries, empty vectors and missing values.
+Array values remain at their established paths. Data-frame columns use
+unique nonempty names. The installed JSON schemas are in `contracts/`.
 
-For example, a consumer can recover a PCA matrix and its sample
-identities:
+For example, bulk QC returns a PCA matrix indexed by sample and a vector
+of centering values indexed by gene. Both identities are available in R
+after reading the JSON file.
 
 ``` r
 
-counts <- matrix(seq_len(20), nrow = 5,
-  dimnames = list(paste0("gene", 1:5), paste0("sample", 1:4)))
+counts <- matrix(c(10, 20, 30, 8, 11, 19, 27, 12, 8, 25, 24, 14, 14, 16, 31, 9),
+  nrow = 4, dimnames = list(paste0("gene", 1:4), paste0("sample", 1:4)))
 bulk_qc <- sn_assess_bulk_qc(counts, top_variable = 4)
 path <- tempfile(fileext = ".json")
-sn_export_result_bundle(sn_build_result_bundle(bulk_qc), path)
-json <- jsonlite::read_json(path, simplifyVector = FALSE)
-axes <- Filter(function(x) identical(x$path, list("result", "embeddings", "pca")),
-  json$serialization$arrays)[[1]]
-pca <- matrix(unlist(json$result$embeddings$pca), nrow = axes$dim[[1]],
-  byrow = TRUE, dimnames = lapply(axes$dimnames, unlist))
-names(dimnames(pca)) <- unlist(axes$axis_names)
-stopifnot(isTRUE(all.equal(pca, bulk_qc$embeddings$pca)))
+receipt <- sn_export_result_bundle(sn_build_result_bundle(bulk_qc), path)
+qc <- sn_read_result_bundle(path, expected_sha256 = receipt$digest$value)$result
+stopifnot(isTRUE(all.equal(qc$embeddings$pca, bulk_qc$embeddings$pca)))
+stopifnot(identical(names(qc$models$pca$center), names(bulk_qc$models$pca$center)))
 unlink(path)
 ```
 
-The installed contract is `contracts/r-array-metadata-v1.schema.json`.
-Missing or NULL validation/provenance records and ambiguous JSON field
-keys are rejected before export. Convert list arrays to lists of atomic
-arrays first; silently dropping nested array identities is not
-supported.
+Reading older v1 JSON emits a warning. The reader restores recorded
+array axes and reconstructs populated result tables from their rows.
+Older writers omitted plain vector names, type information for empty
+vectors and column definitions for empty tables. Some such files lack
+enough information to validate against the current analysis-result
+contract. Use the original R result for a complete new export in that
+case.
 
 ## Audit and upgrade existing objects
 

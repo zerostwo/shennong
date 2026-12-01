@@ -1,7 +1,9 @@
 # Associate bulk features with clinical variables
 
-Numeric clinical variables use linear models; two-level categorical
-variables use Welch tests and multi-level variables use ANOVA.
+Numeric clinical variables use linear models. An unadjusted comparison
+of two levels uses Welch's test. The effect and signed statistic both
+use the second factor level (numerator) minus the first (reference).
+Adjusted or multilevel categorical models use an omnibus F test.
 
 ## Usage
 

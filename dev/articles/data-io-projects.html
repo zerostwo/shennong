@@ -193,11 +193,13 @@ fields, while species is an explicit initialization input.</p>
 <p>Real projects often start with several Cell Ranger outputs.
 <code><a href="../reference/sn_list_10x_paths.html">sn_list_10x_paths()</a></code> scans a directory tree and returns the
 paths Shennong can feed back into
-<code><a href="../reference/sn_initialize_seurat_object.html">sn_initialize_seurat_object()</a></code>.</p>
+<code><a href="../reference/sn_initialize_seurat_object.html">sn_initialize_seurat_object()</a></code>. Select
+<code>path_type = "filtered_h5"</code> or <code>"raw_h5"</code> to
+request H5 files when MEX directories and H5 coexist.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tenx_paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sn_list_10x_paths.html">sn_list_10x_paths</a></span><span class="op">(</span></span>
 <span>  path <span class="op">=</span> <span class="st">"data/cellranger"</span>,</span>
-<span>  what <span class="op">=</span> <span class="st">"filtered"</span></span>
+<span>  path_type <span class="op">=</span> <span class="st">"filtered"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">pbmc_samples</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sn_initialize_seurat_object.html">sn_initialize_seurat_object</a></span><span class="op">(</span></span>
@@ -366,9 +368,11 @@ users search the package directory manually.</p>
 <h2 id="preserve-matrix-objects-during-handoff">Preserve matrix objects during handoff<a class="anchor" aria-label="anchor" href="#preserve-matrix-objects-during-handoff"></a>
 </h2>
 <p><code><a href="../reference/sn_write.html">sn_write()</a></code> preserves matrix classes and dimnames in RDS,
-RData, and QS2. CSV and other tabular formats continue to write tables.
-Dense numeric and sparse matrices can be written directly to BPCells
-directories or 10x HDF5:</p>
+RData (<code>.RData</code> and <code>.rda</code>) and QS2.
+<code>sn_read(directory)</code> detects packed BPCells matrix
+directories produced by <code><a href="../reference/sn_set_layer_backend.html">sn_set_layer_backend()</a></code>. CSV and
+other tabular formats continue to write tables. Dense numeric and sparse
+matrices can be written directly to BPCells directories or 10x HDF5:</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu">SeuratObject</span><span class="fu">::</span><span class="fu"><a href="https://satijalab.github.io/seurat-object/reference/Layers.html" class="external-link">LayerData</a></span><span class="op">(</span><span class="va">pbmc</span>, assay <span class="op">=</span> <span class="st">"RNA"</span>, layer <span class="op">=</span> <span class="st">"counts"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/sn_write.html">sn_write</a></span><span class="op">(</span><span class="va">counts</span>, <span class="st">"counts.rds"</span>, auto_install <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>

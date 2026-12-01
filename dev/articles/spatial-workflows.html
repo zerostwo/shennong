@@ -423,6 +423,11 @@ ranges overlap.</p>
 <span><span class="va">core_neighborhood</span><span class="op">$</span><span class="va">diagnostics</span></span>
 <span><span class="fu"><a href="../reference/sn_plot_spatial_neighborhood.html">sn_plot_spatial_neighborhood</a></span><span class="op">(</span><span class="va">core_neighborhood</span>, type <span class="op">=</span> <span class="st">"enrichment"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/sn_plot_spatial_neighborhood.html">sn_plot_spatial_neighborhood</a></span><span class="op">(</span><span class="va">core_neighborhood</span>, type <span class="op">=</span> <span class="st">"cooccurrence"</span><span class="op">)</span></span></code></pre></div>
+<p>When mapping a feature in a partially measured assay, pass the cells
+with coordinates and measurements in the selected layer. In a split
+assay, cells from a layer missing that feature appear in the
+missing-value color. Use <code><a href="../reference/sn_get_feature_coverage.html">sn_get_feature_coverage()</a></code> to check
+the layer and sample denominators.</p>
 </div>
 <div class="section level2">
 <h2 id="spatially-variable-features-with-morans-i">Spatially variable features with Moran’s I<a class="anchor" aria-label="anchor" href="#spatially-variable-features-with-morans-i"></a>

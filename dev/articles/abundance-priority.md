@@ -75,6 +75,25 @@ The contrast is high versus low baseline vaccine response. One donor has
 cells in both acquisition batches, so batch is reported above but is not
 forced into an invalid one-value-per-sample covariate.
 
+[`sn_check_sample_design()`](https://zerostwo.github.io/shennong/dev/reference/sn_check_sample_design.md)
+shows which samples contribute to each state. A sample with zero cells
+of a state still contributes its measured zero to the abundance
+comparison. The counts in `n_before_subset` give the denominator for
+that sample. The contrast vector is oriented from high to low response
+(high minus low).
+
+``` r
+
+design_check <- sn_check_sample_design(
+  pbmc, sample_by = "real_sample", condition_by = "real_response",
+  contrast = c("d0 high", "d0 low"), workflow = "abundance",
+  subset_by = "cell_state", method = "propeller"
+)
+design_check$summary
+head(design_check$profiles)
+design_check$contrasts[[1]]
+```
+
 ``` r
 
 permutation <- sn_test_abundance(

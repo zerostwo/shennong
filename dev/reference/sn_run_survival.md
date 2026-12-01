@@ -1,6 +1,9 @@
 # Run Cox proportional-hazards models for bulk features
 
-Run Cox proportional-hazards models for bulk features
+The cumulative-hazard table uses the negative log of the Kaplan-Meier
+survival estimate and reverses the endpoints of its confidence interval.
+A zero survival probability has no finite transform and is reported as
+NA.
 
 ## Usage
 

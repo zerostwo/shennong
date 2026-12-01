@@ -502,12 +502,27 @@ author-provided truth.</p>
 <span>  <span class="st">"real_sample"</span>, <span class="st">"real_response"</span>,</span>
 <span>  <span class="st">"kotliarov_reference_label"</span>, <span class="st">"kotliarov_reference_score"</span></span>
 <span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
+<p>The result ID defaults to the requested prefix or
+<code>"label_transfer"</code>. If the metadata already contain
+prediction columns with that prefix, Shennong keeps them and records the
+new columns under a numbered prefix. Read
+<code>parameters$prediction_columns</code> to find the columns from this
+run. The projection accepts earlier transfers that stored their labels
+in <code>tables$primary</code>.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/sn_list_results.html">sn_list_results</a></span><span class="op">(</span><span class="va">query</span>, type <span class="op">=</span> <span class="st">"annotation"</span><span class="op">)</span></span>
+<span><span class="va">transferred</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sn_get_result.html">sn_get_result</a></span><span class="op">(</span><span class="va">query</span>, <span class="st">"annotation"</span>, <span class="st">"kotliarov_reference"</span><span class="op">)</span></span>
+<span><span class="va">transferred</span><span class="op">$</span><span class="va">parameters</span><span class="op">$</span><span class="va">prediction_columns</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">transferred</span><span class="op">$</span><span class="va">tables</span><span class="op">$</span><span class="va">primary</span><span class="op">)</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="st">"pca"</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">query</span><span class="op">@</span><span class="va">reductions</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="../reference/sn_plot_reference_projection.html">sn_plot_reference_projection</a></span><span class="op">(</span><span class="va">query</span>, <span class="st">"kotliarov_reference"</span>, reduction <span class="op">=</span> <span class="st">"pca"</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
 <p>The mapped query labels carry label-transfer provenance in
 <code>query@misc$label_transfer</code>. To compare them with the stored
 annotation result, place only those mapped query labels back into a
 cell-aligned metadata vector; reference cells remain missing and are
 excluded from the contingency table.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">reference_mapped_labels</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="cn">NA_character_</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">ncol</a></span><span class="op">(</span><span class="va">pbmc</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">pbmc</span><span class="op">)</span></span>
@@ -531,7 +546,7 @@ default, Shennong keeps the native Coralysis-trained
 SingleCellExperiment and PCA model under
 <code>reference@misc$coralysis</code>, so the returned object can be
 used directly as a label-transfer reference.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">reference</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sn_run_cluster.html">sn_run_cluster</a></span><span class="op">(</span></span>
 <span>  <span class="va">reference</span>,</span>
 <span>  batch_by <span class="op">=</span> <span class="st">"real_batch"</span>,</span>
@@ -559,7 +574,7 @@ tables.</p>
 <p>The core profile also builds a compact Seurat reference in a
 temporary path, then maps the same disjoint query samples back to it. No
 local fixture or reference object is written into the repository.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">compact_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".qs2"</span><span class="op">)</span></span>
 <span><span class="va">compact_reference</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sn_prepare_label_transfer_reference.html">sn_prepare_label_transfer_reference</a></span><span class="op">(</span></span>
 <span>  <span class="va">reference</span>,</span>
@@ -589,7 +604,7 @@ local fixture or reference object is written into the repository.</p>
 </h2>
 <p>Shennong ships a signature catalog so blocking genes, marker sets,
 and report features do not need to be redefined in every analysis.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">signature_index</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sn_list_signatures.html">sn_list_signatures</a></span><span class="op">(</span>species <span class="op">=</span> <span class="st">"human"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">signature_index</span><span class="op">)</span></span>
 <span></span>
@@ -603,7 +618,7 @@ and report features do not need to be redefined in every analysis.</p>
 API. The example copies the shipped catalog to a temporary
 <code>.rda</code>, exercises the full lifecycle with real PBMC genes,
 and leaves the package catalog unchanged.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">catalog_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".rda"</span><span class="op">)</span></span>
 <span><span class="va">catalog_env</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/environment.html" class="external-link">new.env</a></span><span class="op">(</span>parent <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/environment.html" class="external-link">emptyenv</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span></span>
@@ -665,7 +680,7 @@ column (<code>program</code>, <code>signature</code>, <code>set</code>,
 or <code>name</code>) and a gene column (<code>gene</code>,
 <code>feature</code>, or <code>symbol</code>); a named list such as the
 example below is an alternative.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">immune_programs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  B_cell <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"MS4A1"</span>, <span class="st">"CD79A"</span>, <span class="st">"CD37"</span>, <span class="st">"CD74"</span><span class="op">)</span>,</span>
 <span>  T_cell <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CD3D"</span>, <span class="st">"CD3E"</span>, <span class="st">"TRAC"</span>, <span class="st">"LTB"</span><span class="op">)</span>,</span>
@@ -696,7 +711,7 @@ blocks per-cell GSVA on more than 5,000 sparse columns unless users
 aggregate explicitly. Cite UCell (Andreatta and Carmona, 2021), AUCell
 (Aibar et al., 2017), GSVA (Hänzelmann et al., 2013), or ssGSEA (Barbie
 et al., 2009) according to the selected backend.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sn_plot_program_activity.html">sn_plot_program_activity</a></span><span class="op">(</span></span>
 <span>  <span class="va">pbmc</span>,</span>
 <span>  result_id <span class="op">=</span> <span class="st">"immune_programs"</span>,</span>
@@ -714,10 +729,13 @@ scores within each sample/condition/stratum, then runs the selected
 test; omitting <code>sample_by</code> is explicitly marked as
 exploratory cell-level inference. Complete donor pairs sharing the same
 <code>sample_by</code> ID across both conditions use paired Wilcoxon
-tests or donor-adjusted limma models. The primary table records
+tests or donor-adjusted limma models. Within a stratum, programs sharing
+the same finite sample/condition profiles are fitted together so limma
+can moderate their variances. A limma design with zero residual degrees
+of freedom returns a missing p-value. The primary table records
 <code>paired</code>. Partially paired designs raise an error; select
 complete donor pairs or use independent biological sample IDs.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pbmc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sn_test_programs.html">sn_test_programs</a></span><span class="op">(</span></span>
 <span>  <span class="va">pbmc</span>,</span>
 <span>  source_result_id <span class="op">=</span> <span class="st">"immune_programs"</span>,</span>
@@ -756,7 +774,7 @@ the source assay feature space; that fallback is labeled explicitly, and
 an unavailable assay causes a fail-closed request for an explicit
 universe. The upstream <code>pvalueCutoff</code>, multiple-testing
 adjustment, and q-value rules are retained.</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pbmc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sn_run_enrichment.html">sn_run_enrichment</a></span><span class="op">(</span></span>
 <span>  x <span class="op">=</span> <span class="va">pbmc</span>,</span>
 <span>  source_de_result_id <span class="op">=</span> <span class="st">"cluster_markers"</span>,</span>
@@ -796,7 +814,7 @@ without <code>|</code> produces one global ranking; adding
 cell type. The source result, analysis mode, and database form the
 automatic result ID, so this example is stored as
 <code>cluster.gsea.H</code>.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pbmc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sn_run_enrichment.html">sn_run_enrichment</a></span><span class="op">(</span></span>
 <span>  x <span class="op">=</span> <span class="va">pbmc</span>,</span>
 <span>  source_de_result_id <span class="op">=</span> <span class="st">"cluster"</span>,</span>
@@ -821,7 +839,7 @@ tool, store it with <code><a href="../reference/sn_store_enrichment.html">sn_sto
 interpretation layer can find it. Here the retrieved Kotliarov GO table
 is re-registered under a review-specific name; no placeholder term or
 p-value is introduced.</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">review_terms</span> <span class="op">&lt;-</span> <span class="va">pathways</span></span>
 <span></span>
 <span><span class="va">pbmc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sn_store_enrichment.html">sn_store_enrichment</a></span><span class="op">(</span></span>
@@ -852,7 +870,7 @@ consensus scoring is preferred.</p>
 and, for NicheNet, versioned prior matrices are already available.
 Sample-aware comparisons use <code>real_sample</code> as the inferential
 unit and <code>real_response</code> as its sample-level phenotype.</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pbmc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sn_run_cell_communication.html">sn_run_cell_communication</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">pbmc</span>,</span>
 <span>  method <span class="op">=</span> <span class="st">"cellchat"</span>,</span>
@@ -877,7 +895,7 @@ traceable to the real NicheNet model rather than an inferred placeholder
 network. Set <code>SHENNONG_NICHENET_LIGAND_TARGET</code> and
 <code>SHENNONG_NICHENET_LR_NETWORK</code> to versioned local RDS files
 to enable this extended chunk.</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ligand_target_matrix</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"SHENNONG_NICHENET_LIGAND_TARGET"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">lr_network</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"SHENNONG_NICHENET_LR_NETWORK"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">cluster_levels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">pbmc</span><span class="op">$</span><span class="va">seurat_clusters</span><span class="op">)</span>, decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
@@ -906,7 +924,7 @@ to enable this extended chunk.</p>
 <code><a href="../reference/sn_run_regulatory_activity.html">sn_run_regulatory_activity()</a></code> uses fast footprint methods
 through <code>decoupleR</code>. DoRothEA reports TF activity; PROGENy
 reports pathway activity.</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pbmc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sn_run_regulatory_activity.html">sn_run_regulatory_activity</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">pbmc</span>,</span>
 <span>  method <span class="op">=</span> <span class="st">"dorothea"</span>,</span>
@@ -965,7 +983,7 @@ confidence.</p>
 <code>SHENNONG_CELLTYPIST_MODEL</code> and an existing
 <code>celltypist</code> executable. The article never downloads a model
 during pkgdown rendering.</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pbmc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sn_run_celltypist.html">sn_run_celltypist</a></span><span class="op">(</span></span>
 <span>  x <span class="op">=</span> <span class="va">pbmc</span>,</span>
 <span>  model <span class="op">=</span> <span class="va">celltypist_model</span>,</span>
@@ -994,7 +1012,7 @@ metadata. An explicit rerun with the same <code>result_id</code> and
 <code>overwrite = TRUE</code> reuses its registered columns; an
 accidental duplicate ID is rejected. Retrieve the mapping instead of
 reconstructing sanitized names:</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sn_list_results.html">sn_list_results</a></span><span class="op">(</span><span class="va">pbmc</span>, type <span class="op">=</span> <span class="st">"program_scoring"</span><span class="op">)</span></span>
 <span><span class="va">scoring</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sn_get_result.html">sn_get_result</a></span><span class="op">(</span><span class="va">pbmc</span>, <span class="st">"program_scoring"</span>, <span class="st">"immune_programs"</span><span class="op">)</span></span>
 <span><span class="va">scoring</span><span class="op">$</span><span class="va">tables</span><span class="op">$</span><span class="va">metadata_columns</span></span>

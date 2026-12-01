@@ -229,7 +229,10 @@ reclassified.</p>
 <p>The dedicated QC API and <code><a href="../reference/sn_run_bulk.html">sn_run_bulk()</a></code> dispatcher both
 run on the same 20 biological-sample count matrix. Their canonical
 sample tables are checked for identity before the dedicated plotting
-functions consume the result.</p>
+functions consume the result. For count input, a zero-size library is
+flagged as an outlier. Each mean correlation uses the other samples with
+a defined correlation. A sample with no informative peers has a missing
+mean correlation.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">qc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sn_assess_bulk_qc.html">sn_assess_bulk_qc</a></span><span class="op">(</span><span class="va">pseudobulk_counts</span>, <span class="va">sample_data</span><span class="op">)</span></span>
 <span><span class="va">qc_dispatch</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sn_run_bulk.html">sn_run_bulk</a></span><span class="op">(</span></span>
@@ -396,6 +399,11 @@ sample class and sex; each TCGA patient remains one observation.</p>
 <span>  metadata <span class="op">=</span> <span class="va">tcga_metadata</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">clinical</span><span class="op">$</span><span class="va">tables</span><span class="op">$</span><span class="va">associations</span></span></code></pre></div>
+<p>For a two-level clinical variable, <code>numerator</code> and
+<code>reference</code> identify the comparison used for the estimated
+difference. The Welch t statistic uses the same direction. Adjusted
+categorical models report an omnibus F statistic. Covariates use their
+original metadata names, including names containing spaces.</p>
 </div>
 <div class="section level2">
 <h2 id="overall-survival-and-diagnostics">Overall survival and diagnostics<a class="anchor" aria-label="anchor" href="#overall-survival-and-diagnostics"></a>
@@ -403,7 +411,11 @@ sample class and sex; each TCGA patient remains one observation.</p>
 <p>Follow-up uses <code>time &gt; 0</code> days and <code>event</code>
 encoded as 0/1 in the local curated artifact. The same fitted result
 drives the forest plot, Kaplan-Meier curve, risk table, and
-proportional-hazards diagnostics.</p>
+proportional-hazards diagnostics. The cumulative hazard is
+<code>-log(S)</code>. Its lower and upper limits use the upper and lower
+Kaplan–Meier survival limits, respectively. A zero survival probability
+gives an unbounded transformation, stored as <code>NA</code> in the
+cumulative-hazard table.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">survival_features</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://generics.r-lib.org/reference/setops.html" class="external-link">intersect</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"MITF"</span>, <span class="st">"CD8A"</span>, <span class="st">"PDCD1"</span>, <span class="st">"B2M"</span><span class="op">)</span>,</span>

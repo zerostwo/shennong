@@ -2,6 +2,44 @@
 
 ## Shennong (development version)
 
+### Sample design, measurement coverage and result readback (2026-12-01)
+
+- [`sn_check_sample_design()`](https://zerostwo.github.io/shennong/dev/reference/sn_check_sample_design.md)
+  reports the sample/condition profiles, pairs, design matrix and
+  directed contrast available for a comparison before fitting
+  pseudobulk, differential abundance or program models.
+- [`sn_get_feature_coverage()`](https://zerostwo.github.io/shennong/dev/reference/sn_get_feature_coverage.md)
+  reports feature presence, measured cells and nonzero values for
+  individual assay layers, optionally by sample and group. Spatial
+  feature plots respect the cells measured in each selected layer.
+- [`sn_read_result_bundle()`](https://zerostwo.github.io/shennong/dev/reference/result_bundle.md)
+  reads and validates local Result Bundle JSON. New exports preserve
+  names of atomic vectors such as per-gene PCA centers. Bundle
+  validation also checks that its seed, generating versions and result
+  timestamp agree with the enclosed result.
+- Propeller resolves both contrast levels exactly and preserves
+  categorical covariates in character-vector designs. Sample composition
+  handles missing condition labels consistently when cell rows are
+  reordered.
+- Program comparisons fit limma jointly within each stratum and set of
+  measured samples. Paired donors enter the design as blocking factors.
+- The cumulative-hazard table transforms the original Kaplan–Meier
+  limits in reverse order. A zero survival probability has no finite log
+  transform and is reported as missing on the cumulative-hazard scale.
+- Bulk QC flags empty count libraries and averages each sample’s
+  correlations over informative peers. Clinical Welch tests report the
+  effect and signed statistic for the same numerator and reference.
+  Adjusted models accept literal covariate names containing spaces or
+  formula operators.
+- Label transfer protects existing metadata columns. Reference
+  projections accept the canonical cell predictions stored by label
+  transfer, including results written by earlier releases.
+- 10x discovery returns requested H5 files even when matching MEX
+  directories coexist.
+  [`sn_read()`](https://zerostwo.github.io/shennong/dev/reference/sn_read.md)
+  detects packed BPCells directories, and matrix round trips through
+  both `.rda` and `.RData` preserve type and dimension names.
+
 ### Package audit repairs (2026-11-19)
 
 - QS2 snapshots written through

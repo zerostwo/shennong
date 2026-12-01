@@ -42,7 +42,8 @@
 - [`sn_build_result_bundle()`](https://zerostwo.github.io/shennong/dev/reference/result_bundle.md)
   [`sn_validate_result_bundle()`](https://zerostwo.github.io/shennong/dev/reference/result_bundle.md)
   [`sn_export_result_bundle()`](https://zerostwo.github.io/shennong/dev/reference/result_bundle.md)
-  : Build, validate, and export a Shennong Result Bundle v1
+  [`sn_read_result_bundle()`](https://zerostwo.github.io/shennong/dev/reference/result_bundle.md)
+  : Build, validate, export, and read a Shennong Result Bundle v1
 
 - [`sn_check_acceleration()`](https://zerostwo.github.io/shennong/dev/reference/sn_check_acceleration.md)
   : Check the current acceleration status
@@ -98,6 +99,8 @@
   : Bundled Shennong Signature Catalog
 - [`sn_list_10x_paths()`](https://zerostwo.github.io/shennong/dev/reference/sn_list_10x_paths.md)
   : List detected 10x Genomics output paths under a root folder
+- [`sn_get_feature_coverage()`](https://zerostwo.github.io/shennong/dev/reference/sn_get_feature_coverage.md)
+  : Retrieve measured-cell coverage of features in physical assay layers
 - [`sn_read()`](https://zerostwo.github.io/shennong/dev/reference/sn_read.md)
   [`.import.rio_bpcells()`](https://zerostwo.github.io/shennong/dev/reference/sn_read.md)
   [`.import.rio_10x()`](https://zerostwo.github.io/shennong/dev/reference/sn_read.md)
@@ -391,6 +394,8 @@
 
 ## Composition and Comparative Analysis
 
+- [`sn_check_sample_design()`](https://zerostwo.github.io/shennong/dev/reference/sn_check_sample_design.md)
+  : Check the sample design before a replicated comparison
 - [`sn_test_abundance()`](https://zerostwo.github.io/shennong/dev/reference/sn_test_abundance.md)
   : Test differential abundance across biological samples
 - [`sn_plot_abundance()`](https://zerostwo.github.io/shennong/dev/reference/sn_plot_abundance.md)

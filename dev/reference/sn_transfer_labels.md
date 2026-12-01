@@ -69,8 +69,10 @@ sn_transfer_labels(
 
 - prediction_prefix:
 
-  Prefix for metadata columns added to `query`. Defaults to
-  `paste0(label_by, "_transfer")`.
+  Prefix for predicted metadata columns. Defaults to the result ID. If
+  predictions would collide with existing metadata or a compatibility
+  record, a numbered suffix is added to the prefix. Retrieve the actual
+  prefix and column names from the stored result's parameters.
 
 - normalization_method:
 
@@ -145,8 +147,8 @@ sn_transfer_labels(
 
 - result_id:
 
-  Optional explicit result identifier. When supplied, it also becomes
-  the prediction metadata prefix and overrides `prediction_prefix`.
+  Optional identifier for the stored annotation result. Defaults to the
+  requested prediction prefix, or `"label_transfer"`.
 
 - ...:
 

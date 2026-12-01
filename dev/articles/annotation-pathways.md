@@ -390,6 +390,24 @@ head(query[[]][, c(
 )])
 ```
 
+The result ID defaults to the requested prefix or `"label_transfer"`. If
+the metadata already contain prediction columns with that prefix,
+Shennong keeps them and records the new columns under a numbered prefix.
+Read `parameters$prediction_columns` to find the columns from this run.
+The projection accepts earlier transfers that stored their labels in
+`tables$primary`.
+
+``` r
+
+sn_list_results(query, type = "annotation")
+transferred <- sn_get_result(query, "annotation", "kotliarov_reference")
+transferred$parameters$prediction_columns
+head(transferred$tables$primary)
+if ("pca" %in% names(query@reductions)) {
+  sn_plot_reference_projection(query, "kotliarov_reference", reduction = "pca")
+}
+```
+
 The mapped query labels carry label-transfer provenance in
 `query@misc$label_transfer`. To compare them with the stored annotation
 result, place only those mapped query labels back into a cell-aligned
@@ -626,7 +644,10 @@ first averages cell scores within each sample/condition/stratum, then
 runs the selected test; omitting `sample_by` is explicitly marked as
 exploratory cell-level inference. Complete donor pairs sharing the same
 `sample_by` ID across both conditions use paired Wilcoxon tests or
-donor-adjusted limma models. The primary table records `paired`.
+donor-adjusted limma models. Within a stratum, programs sharing the same
+finite sample/condition profiles are fitted together so limma can
+moderate their variances. A limma design with zero residual degrees of
+freedom returns a missing p-value. The primary table records `paired`.
 Partially paired designs raise an error; select complete donor pairs or
 use independent biological sample IDs.
 

@@ -61,6 +61,21 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="shennong-development-version">Shennong (development version)<a class="anchor" aria-label="anchor" href="#shennong-development-version"></a></h2>
 <div class="section level3">
+<h3 id="sample-design-measurement-coverage-and-result-readback-development-version">Sample design, measurement coverage and result readback (2026-12-01)<a class="anchor" aria-label="anchor" href="#sample-design-measurement-coverage-and-result-readback-development-version"></a></h3>
+<ul><li>
+<code><a href="../reference/sn_check_sample_design.html">sn_check_sample_design()</a></code> reports the sample/condition profiles, pairs, design matrix and directed contrast available for a comparison before fitting pseudobulk, differential abundance or program models.</li>
+<li>
+<code><a href="../reference/sn_get_feature_coverage.html">sn_get_feature_coverage()</a></code> reports feature presence, measured cells and nonzero values for individual assay layers, optionally by sample and group. Spatial feature plots respect the cells measured in each selected layer.</li>
+<li>
+<code><a href="../reference/result_bundle.html">sn_read_result_bundle()</a></code> reads and validates local Result Bundle JSON. New exports preserve names of atomic vectors such as per-gene PCA centers. Bundle validation also checks that its seed, generating versions and result timestamp agree with the enclosed result.</li>
+<li>Propeller resolves both contrast levels exactly and preserves categorical covariates in character-vector designs. Sample composition handles missing condition labels consistently when cell rows are reordered.</li>
+<li>Program comparisons fit limma jointly within each stratum and set of measured samples. Paired donors enter the design as blocking factors.</li>
+<li>The cumulative-hazard table transforms the original Kaplan–Meier limits in reverse order. A zero survival probability has no finite log transform and is reported as missing on the cumulative-hazard scale.</li>
+<li>Bulk QC flags empty count libraries and averages each sample’s correlations over informative peers. Clinical Welch tests report the effect and signed statistic for the same numerator and reference. Adjusted models accept literal covariate names containing spaces or formula operators.</li>
+<li>Label transfer protects existing metadata columns. Reference projections accept the canonical cell predictions stored by label transfer, including results written by earlier releases.</li>
+<li>10x discovery returns requested H5 files even when matching MEX directories coexist. <code><a href="../reference/sn_read.html">sn_read()</a></code> detects packed BPCells directories, and matrix round trips through both <code>.rda</code> and <code>.RData</code> preserve type and dimension names.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="package-audit-repairs-development-version">Package audit repairs (2026-11-19)<a class="anchor" aria-label="anchor" href="#package-audit-repairs-development-version"></a></h3>
 <ul><li>QS2 snapshots written through <code><a href="../reference/sn_write.html">sn_write()</a></code> record verified, relocatable BPCells matrix directories. <code><a href="../reference/sn_read.html">sn_read()</a></code> accepts an explicit <code>bpcells_paths</code> map for relocating legacy snapshots. BPCells overwrite checks protect unrelated files. bedGraph import recognizes the standard extension. Result migrations preserve the recorded generating package version.</li>
 <li>Bulk models align expression columns with explicit sample identifiers. Pseudobulk fits use the full gene background for the selected sample profiles. A requested panel defines the tests and their adjustment family.</li>

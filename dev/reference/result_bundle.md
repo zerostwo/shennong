@@ -1,4 +1,4 @@
-# Build, validate, and export a Shennong Result Bundle v1
+# Build, validate, export, and read a Shennong Result Bundle v1
 
 A Result Bundle is the package-owned, JSON-compatible handoff boundary
 between a validated Shennong analysis result and an external
@@ -21,6 +21,8 @@ sn_build_result_bundle(
 sn_validate_result_bundle(bundle, error = TRUE)
 
 sn_export_result_bundle(bundle, path, pretty = TRUE, overwrite = FALSE)
+
+sn_read_result_bundle(path, expected_sha256 = NULL)
 ```
 
 ## Arguments
@@ -66,7 +68,7 @@ sn_export_result_bundle(bundle, path, pretty = TRUE, overwrite = FALSE)
 
 - path:
 
-  Destination JSON file.
+  Local JSON file to read or write.
 
 - pretty:
 
@@ -76,13 +78,18 @@ sn_export_result_bundle(bundle, path, pretty = TRUE, overwrite = FALSE)
 
   Replace an existing destination file.
 
+- expected_sha256:
+
+  Optional expected 64-character SHA-256 digest for the exact JSON file
+  bytes, for example the export receipt's `digest$value`.
+
 ## Value
 
-`sn_build_result_bundle()` returns an `sn_result_bundle` list.
-`sn_validate_result_bundle()` returns a report with `valid`, `errors`,
-and `warnings`. `sn_export_result_bundle()` invisibly returns the
-normalized file path, byte size, and SHA-256 digest of the exported
-JSON.
+`sn_build_result_bundle()` and `sn_read_result_bundle()` return a
+validated `sn_result_bundle` list. `sn_validate_result_bundle()` returns
+a report with `valid`, `errors`, and `warnings`.
+`sn_export_result_bundle()` invisibly returns the normalized file path,
+byte size, and SHA-256 digest of the exported JSON.
 
 ## Details
 
@@ -96,10 +103,16 @@ column before row serialization. Data-frame columns must have non-empty,
 unique names. Ordinary lists may mix named and unnamed entries when
 their resulting JSON field keys are unique. Consumers restoring array
 identities must use these records. Only atomic arrays are supported;
-convert list arrays to lists of atomic arrays first. Duplicate JSON
-field keys are rejected rather than renamed. Metadata is generated on
-export; validation/export accept native R bundles, not a JSON-decoded
-object. The outer Result Bundle v1 and value paths are unchanged.
+convert list arrays to lists of atomic arrays first. The top-level
+`r_structure` extension (`shennong.dev/r-structure/v1`) records vector
+types and labels, table columns and row names, and list structure.
+`sn_read_result_bundle()` uses both extensions to restore and validate
+the JSON-compatible result. Legacy files emit a warning. The reader
+restores recorded array axes and values and infers table columns from
+their rows; vector names and types omitted by legacy writers cannot be
+recovered. Duplicate JSON field keys and disagreements between the
+result and bundle copies of its package versions, random seed and
+timestamp are rejected.
 
 ## Examples
 
@@ -118,18 +131,9 @@ result <- list(
 )
 bundle <- sn_build_result_bundle(result)
 sn_validate_result_bundle(bundle, error = FALSE)
-#> $valid
-#> [1] TRUE
-#> 
-#> $errors
-#> character(0)
-#> 
-#> $warnings
-#> character(0)
-#> 
-#> attr(,"class")
-#> [1] "sn_result_bundle_validation" "list"                       
 path <- tempfile(fileext = ".json")
-sn_export_result_bundle(bundle, path)
+receipt <- sn_export_result_bundle(bundle, path)
+restored <- sn_read_result_bundle(path, expected_sha256 = receipt$digest$value)
+restored$result$tables$primary
 unlink(path)
 ```

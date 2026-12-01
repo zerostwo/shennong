@@ -1,9 +1,11 @@
 # Plot expression or numeric metadata in spatial coordinates
 
-Features share one continuous scale across all panels. Assay/layer
-selection is exact: a missing layer errors instead of falling back to
-counts. Missing requested features warn; no available features is an
+Features share one continuous scale across all panels. A base layer name
+selects its split layers when there is no exact match. Unknown layers
+error. Missing requested features warn; no available features is an
 error. Numeric metadata takes precedence over a gene with the same name.
+A cell whose physical layer lacks a feature has a missing value for that
+feature.
 
 ## Usage
 
@@ -56,8 +58,8 @@ sn_plot_spatial_feature(
 
 - assay, layer:
 
-  Expression assay and exact layer. Metadata-only maps do not require an
-  expression layer.
+  Expression assay and physical or base layer name. Metadata-only maps
+  do not require an expression layer.
 
 - point_size:
 

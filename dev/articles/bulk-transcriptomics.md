@@ -118,7 +118,10 @@ The dedicated QC API and
 [`sn_run_bulk()`](https://zerostwo.github.io/shennong/dev/reference/sn_run_bulk.md)
 dispatcher both run on the same 20 biological-sample count matrix. Their
 canonical sample tables are checked for identity before the dedicated
-plotting functions consume the result.
+plotting functions consume the result. For count input, a zero-size
+library is flagged as an outlier. Each mean correlation uses the other
+samples with a defined correlation. A sample with no informative peers
+has a missing mean correlation.
 
 ``` r
 
@@ -300,11 +303,21 @@ clinical <- sn_run_clinical_association(
 clinical$tables$associations
 ```
 
+For a two-level clinical variable, `numerator` and `reference` identify
+the comparison used for the estimated difference. The Welch t statistic
+uses the same direction. Adjusted categorical models report an omnibus F
+statistic. Covariates use their original metadata names, including names
+containing spaces.
+
 ## Overall survival and diagnostics
 
 Follow-up uses `time > 0` days and `event` encoded as 0/1 in the local
 curated artifact. The same fitted result drives the forest plot,
 Kaplan-Meier curve, risk table, and proportional-hazards diagnostics.
+The cumulative hazard is `-log(S)`. Its lower and upper limits use the
+upper and lower Kaplan–Meier survival limits, respectively. A zero
+survival probability gives an unbounded transformation, stored as `NA`
+in the cumulative-hazard table.
 
 ``` r
 

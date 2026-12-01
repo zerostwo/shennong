@@ -67,6 +67,7 @@
 <url><loc>https://zerostwo.github.io/shennong/dev/reference/sn_check_acceleration.html</loc></url>
 <url><loc>https://zerostwo.github.io/shennong/dev/reference/sn_check_file.html</loc></url>
 <url><loc>https://zerostwo.github.io/shennong/dev/reference/sn_check_pixi.html</loc></url>
+<url><loc>https://zerostwo.github.io/shennong/dev/reference/sn_check_sample_design.html</loc></url>
 <url><loc>https://zerostwo.github.io/shennong/dev/reference/sn_check_usage_tracking.html</loc></url>
 <url><loc>https://zerostwo.github.io/shennong/dev/reference/sn_check_version.html</loc></url>
 <url><loc>https://zerostwo.github.io/shennong/dev/reference/sn_compare_composition.html</loc></url>
@@ -103,6 +104,7 @@
 <url><loc>https://zerostwo.github.io/shennong/dev/reference/sn_get_de_result.html</loc></url>
 <url><loc>https://zerostwo.github.io/shennong/dev/reference/sn_get_deconvolution_result.html</loc></url>
 <url><loc>https://zerostwo.github.io/shennong/dev/reference/sn_get_enrichment_result.html</loc></url>
+<url><loc>https://zerostwo.github.io/shennong/dev/reference/sn_get_feature_coverage.html</loc></url>
 <url><loc>https://zerostwo.github.io/shennong/dev/reference/sn_get_figure_spec.html</loc></url>
 <url><loc>https://zerostwo.github.io/shennong/dev/reference/sn_get_integration_control_template.html</loc></url>
 <url><loc>https://zerostwo.github.io/shennong/dev/reference/sn_get_interpretation_result.html</loc></url>

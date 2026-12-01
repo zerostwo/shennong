@@ -36,7 +36,7 @@ sn_list_results(pbmc, type = "de")
 #> # A tibble: 1 × 8
 #>   collection       type  result_id analysis method created_at      n_rows source
 #>   <chr>            <chr> <chr>     <chr>    <chr>  <chr>            <int> <chr> 
-#> 1 shennong.results de    markers   de       wilcox 2026-11-30 12:…    134 NA
+#> 1 shennong.results de    markers   de       wilcox 2026-12-01 21:…    134 NA
 ```
 
 Each cluster is compared with the remaining cells. Keep the full result
@@ -142,16 +142,22 @@ to save it later.
 
 Use your own multi-sample object for this recipe. It needs raw RNA
 counts and metadata columns `sample_id`, `condition`, and `cell_type`.
-Each `sample_id` must identify a biological sample with a single
-condition, and each condition needs biological replication. Do not
-invent sample IDs by splitting cells.
+Use independent biological sample IDs or the same donor identifier for
+paired observations. Each condition needs biological replication within
+the selected cell type.
 
 ``` r
 
 # study is your multi-sample Seurat object, with counts in RNA/counts.
-sample_design <- unique(study[[]][, c("sample_id", "condition")])
-stopifnot(!anyDuplicated(sample_design$sample_id))
-table(sample_design$condition)
+check <- sn_check_sample_design(
+  study, "sample_id", "condition", c("treated", "control"), workflow = "pseudobulk",
+  subset_by = "cell_type", assay = "RNA", layer = "counts", min_cells = 20
+)
+i <- match("T cell", check$summary$stratum)
+check$profiles[check$profiles$stratum == "T cell", ]
+check$matrices[[i]]
+check$contrasts[[i]]
+stopifnot(check$summary$estimable[i])
 
 study <- sn_find_de(
   study, analysis = "pseudobulk", method = "DESeq2",

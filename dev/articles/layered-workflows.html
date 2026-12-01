@@ -142,12 +142,34 @@ samples.</p>
 them.</p>
 </div>
 <div class="section level2">
+<h2 id="check-feature-coverage-before-interpreting-a-zero">Check feature coverage before interpreting a zero<a class="anchor" aria-label="anchor" href="#check-feature-coverage-before-interpreting-a-zero"></a>
+</h2>
+<p>For a marker panel, read the physical layer before comparing
+detection across samples. The following table retains all 20 sample
+denominators from the selected Kotliarov PBMC cells, including samples
+where a marker has no measured values.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">marker_coverage</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sn_get_feature_coverage.html">sn_get_feature_coverage</a></span><span class="op">(</span></span>
+<span>  <span class="va">pbmc</span>, features <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CD3D"</span>, <span class="st">"NKG7"</span>, <span class="st">"MS4A1"</span><span class="op">)</span>, assay <span class="op">=</span> <span class="st">"RNA"</span>, layer <span class="op">=</span> <span class="st">"counts"</span>,</span>
+<span>  sample_by <span class="op">=</span> <span class="st">"real_sample"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">marker_coverage</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sample"</span>, <span class="st">"feature"</span>, <span class="st">"feature_present"</span>, <span class="st">"n_cells"</span>,</span>
+<span>  <span class="st">"n_layer_cells"</span>, <span class="st">"n_measured"</span>, <span class="st">"n_nonzero"</span>, <span class="st">"fraction_nonzero"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
+<p><code>n_cells</code> counts all selected object cells in the sample.
+<code>n_measured</code> counts finite observations for this marker in
+the layer, including zeros. <code>fraction_nonzero</code> uses those
+measured cells as its denominator and is missing when the denominator is
+zero. To inspect split assays, omit <code>layer</code> or pass a vector
+of exact physical names such as <code>c("counts.A", "counts.B")</code>;
+each layer has its own rows.</p>
+</div>
+<div class="section level2">
 <h2 id="cluster-from-a-selected-layer">Cluster from a selected layer<a class="anchor" aria-label="anchor" href="#cluster-from-a-selected-layer"></a>
 </h2>
 <p><code><a href="../reference/sn_run_cluster.html">sn_run_cluster()</a></code> temporarily uses the requested layer
 for the workflow and restores the original count layer before returning
 the object.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pbmc_layered</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sn_run_cluster.html">sn_run_cluster</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">pbmc</span>,</span>
 <span>  normalization_method <span class="op">=</span> <span class="st">"seurat"</span>,</span>
@@ -174,7 +196,7 @@ the object.</p>
 <p>Marker and contrast analyses usually use normalized data; pseudobulk
 analyses usually use counts. Shennong keeps that distinction explicit
 through <code>layer</code>.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pbmc_layered</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sn_find_de.html">sn_find_de</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">pbmc_layered</span>,</span>
 <span>  analysis <span class="op">=</span> <span class="st">"markers"</span>,</span>
@@ -199,7 +221,7 @@ made.</p>
 </h2>
 <p>Layer selection appears in functions where using the wrong matrix
 would change the answer.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pbmc_layered_filtered</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sn_filter_genes.html">sn_filter_genes</a></span><span class="op">(</span></span>
 <span>  <span class="va">pbmc_layered</span>,</span>
 <span>  min_cells <span class="op">=</span> <span class="fl">5</span>,</span>
@@ -216,7 +238,7 @@ would change the answer.</p>
 <p>CellTypist and ROGUE are optional backends. They run only in the
 <code>all</code> profile when the executable/model or R dependency is
 already available.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pbmc_celltypist</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sn_run_celltypist.html">sn_run_celltypist</a></span><span class="op">(</span></span>
 <span>  x <span class="op">=</span> <span class="va">pbmc_layered</span>,</span>
 <span>  assay <span class="op">=</span> <span class="st">"RNA"</span>,</span>
@@ -227,7 +249,7 @@ already available.</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"celltypist"</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">pbmc_celltypist</span><span class="op">[[</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, value <span class="op">=</span> <span class="cn">TRUE</span>, ignore.case <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rogue_tbl</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sn_calculate_rogue.html">sn_calculate_rogue</a></span><span class="op">(</span></span>
 <span>  <span class="va">pbmc_layered</span>,</span>
 <span>  cluster_by <span class="op">=</span> <span class="st">"seurat_clusters"</span>,</span>
@@ -253,7 +275,7 @@ scDesign3. Use <code>return = "counts"</code> to retrieve the simulated
 feature-by-cell matrix directly.</p>
 <p>This optional simulation backend runs only in the <code>all</code>
 profile when <code>scDesign3</code> is installed.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim_pbmc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sn_simulate.html">sn_simulate</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">pbmc_layered</span>,</span>
 <span>  method <span class="op">=</span> <span class="st">"scdesign3"</span>,</span>
@@ -287,7 +309,7 @@ profile when <code>scDesign3</code> is installed.</p>
 </h2>
 <p>Layer-aware results are still regular Seurat objects and tables, so
 the same IO helpers from the first article apply.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">outdir</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sn_set_path.html">sn_set_path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"shennong-kotliarov-layered"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">object_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">outdir</span>, <span class="st">"kotliarov_layered.qs2"</span><span class="op">)</span></span>

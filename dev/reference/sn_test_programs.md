@@ -5,7 +5,10 @@ Aggregates cell-level scores to the sample level before inference when
 independent biological replicates. Complete pairs sharing the same
 sample ID across conditions use a paired Wilcoxon test or a
 sample-adjusted limma model. A mixture of paired and unpaired samples is
-rejected. The result table records `paired`.
+rejected. The result table records `paired`. Within each stratum, limma
+moderates variance across programs sharing the same finite
+sample/condition profiles. Fits with no residual degrees of freedom
+return a missing p-value.
 
 ## Usage
 

@@ -115,12 +115,14 @@ Real projects often start with several Cell Ranger outputs.
 [`sn_list_10x_paths()`](https://zerostwo.github.io/shennong/dev/reference/sn_list_10x_paths.md)
 scans a directory tree and returns the paths Shennong can feed back into
 [`sn_initialize_seurat_object()`](https://zerostwo.github.io/shennong/dev/reference/sn_initialize_seurat_object.md).
+Select `path_type = "filtered_h5"` or `"raw_h5"` to request H5 files
+when MEX directories and H5 coexist.
 
 ``` r
 
 tenx_paths <- sn_list_10x_paths(
   path = "data/cellranger",
-  what = "filtered"
+  path_type = "filtered"
 )
 
 pbmc_samples <- sn_initialize_seurat_object(
@@ -337,9 +339,13 @@ sn_install_codex_skill(destination = ".codex/skills")
 ## Preserve matrix objects during handoff
 
 [`sn_write()`](https://zerostwo.github.io/shennong/dev/reference/sn_write.md)
-preserves matrix classes and dimnames in RDS, RData, and QS2. CSV and
-other tabular formats continue to write tables. Dense numeric and sparse
-matrices can be written directly to BPCells directories or 10x HDF5:
+preserves matrix classes and dimnames in RDS, RData (`.RData` and
+`.rda`) and QS2. `sn_read(directory)` detects packed BPCells matrix
+directories produced by
+[`sn_set_layer_backend()`](https://zerostwo.github.io/shennong/dev/reference/sn_set_layer_backend.md).
+CSV and other tabular formats continue to write tables. Dense numeric
+and sparse matrices can be written directly to BPCells directories or
+10x HDF5:
 
 ``` r
 

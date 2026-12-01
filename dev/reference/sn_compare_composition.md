@@ -50,8 +50,9 @@ sn_compare_composition(
 
 - min_cells:
 
-  Minimum number of cells required per sample before that sample is
-  retained for comparison. Defaults to `20`.
+  Minimum number of cells with a recorded `variable` per sample. Missing
+  condition labels inherit the sample's known condition. Samples without
+  a known condition are excluded. Defaults to `20`.
 
 - pseudocount:
 

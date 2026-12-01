@@ -4,12 +4,18 @@ sample_by is supplied. This prevents cells from being treated as
 independent biological replicates.
 Complete pairs sharing the same sample ID across conditions use a paired
 Wilcoxon test or a sample-adjusted limma model. A mixture of paired and
-unpaired samples is rejected. The result table records paired."><meta property="og:description" content="Aggregates cell-level scores to the sample level before inference when
+unpaired samples is rejected. The result table records paired.
+Within each stratum, limma moderates variance across programs sharing
+the same finite sample/condition profiles. Fits with no residual degrees
+of freedom return a missing p-value."><meta property="og:description" content="Aggregates cell-level scores to the sample level before inference when
 sample_by is supplied. This prevents cells from being treated as
 independent biological replicates.
 Complete pairs sharing the same sample ID across conditions use a paired
 Wilcoxon test or a sample-adjusted limma model. A mixture of paired and
-unpaired samples is rejected. The result table records paired."><meta name="robots" content="noindex"></head><body>
+unpaired samples is rejected. The result table records paired.
+Within each stratum, limma moderates variance across programs sharing
+the same finite sample/condition profiles. Fits with no residual degrees
+of freedom return a missing p-value."><meta name="robots" content="noindex"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -75,7 +81,10 @@ unpaired samples is rejected. The result table records paired."><meta name="robo
 independent biological replicates.
 Complete pairs sharing the same sample ID across conditions use a paired
 Wilcoxon test or a sample-adjusted limma model. A mixture of paired and
-unpaired samples is rejected. The result table records <code>paired</code>.</p>
+unpaired samples is rejected. The result table records <code>paired</code>.
+Within each stratum, limma moderates variance across programs sharing
+the same finite sample/condition profiles. Fits with no residual degrees
+of freedom return a missing p-value.</p>
     </div>
 
     <div class="section level2">
@@ -141,14 +150,13 @@ inference.</p></dd>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
-<span class="r-in"><span><span class="va">object</span> <span class="op">&lt;-</span> <span class="fu">sn_test_programs</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  <span class="va">object</span>, <span class="st">"immune_programs"</span>, condition_by <span class="op">=</span> <span class="st">"condition"</span>,</span></span>
-<span class="r-in"><span>  sample_by <span class="op">=</span> <span class="st">"patient"</span>, group_by <span class="op">=</span> <span class="st">"cell_type"</span></span></span>
-<span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
-<span class="r-in"><span></span></span>
-</code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span>
+<span><span class="va">object</span> <span class="op">&lt;-</span> <span class="fu">sn_test_programs</span><span class="op">(</span></span>
+<span>  <span class="va">object</span>, <span class="st">"immune_programs"</span>, condition_by <span class="op">=</span> <span class="st">"condition"</span>,</span>
+<span>  sample_by <span class="op">=</span> <span class="st">"patient"</span>, group_by <span class="op">=</span> <span class="st">"cell_type"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="op">}</span> <span class="co"># }</span></span>
+<span></span></code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

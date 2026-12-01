@@ -135,7 +135,11 @@ needed.
 
 [`sn_compare_composition()`](https://zerostwo.github.io/shennong/dev/reference/sn_compare_composition.md)
 summarizes each sample first, then compares those sample-level
-proportions between conditions. That avoids pseudo-replication.
+proportions between conditions. Its denominator and the `min_cells`
+threshold count cells with a recorded category. If a sample has one
+known condition, its annotated cells inherit that condition even if some
+of their metadata rows omit it. Samples with conflicting labels raise an
+error.
 
 ``` r
 

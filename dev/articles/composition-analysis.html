@@ -208,8 +208,11 @@ Sankey backend is needed.</p>
 <h2 id="compare-sample-level-proportions">Compare sample-level proportions<a class="anchor" aria-label="anchor" href="#compare-sample-level-proportions"></a>
 </h2>
 <p><code><a href="../reference/sn_compare_composition.html">sn_compare_composition()</a></code> summarizes each sample first,
-then compares those sample-level proportions between conditions. That
-avoids pseudo-replication.</p>
+then compares those sample-level proportions between conditions. Its
+denominator and the <code>min_cells</code> threshold count cells with a
+recorded category. If a sample has one known condition, its annotated
+cells inherit that condition even if some of their metadata rows omit
+it. Samples with conflicting labels raise an error.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">comparison</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sn_compare_composition.html">sn_compare_composition</a></span><span class="op">(</span></span>
 <span>  x <span class="op">=</span> <span class="va">pbmc</span>,</span>

@@ -189,7 +189,22 @@ fitted with Propeller. The contrast is high versus low baseline vaccine
 response. One donor has cells in both acquisition batches, so batch is
 reported above but is not forced into an invalid one-value-per-sample
 covariate.</p>
+<p><code><a href="../reference/sn_check_sample_design.html">sn_check_sample_design()</a></code> shows which samples contribute
+to each state. A sample with zero cells of a state still contributes its
+measured zero to the abundance comparison. The counts in
+<code>n_before_subset</code> give the denominator for that sample. The
+contrast vector is oriented from high to low response (high minus
+low).</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">design_check</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sn_check_sample_design.html">sn_check_sample_design</a></span><span class="op">(</span></span>
+<span>  <span class="va">pbmc</span>, sample_by <span class="op">=</span> <span class="st">"real_sample"</span>, condition_by <span class="op">=</span> <span class="st">"real_response"</span>,</span>
+<span>  contrast <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"d0 high"</span>, <span class="st">"d0 low"</span><span class="op">)</span>, workflow <span class="op">=</span> <span class="st">"abundance"</span>,</span>
+<span>  subset_by <span class="op">=</span> <span class="st">"cell_state"</span>, method <span class="op">=</span> <span class="st">"propeller"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">design_check</span><span class="op">$</span><span class="va">summary</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">design_check</span><span class="op">$</span><span class="va">profiles</span><span class="op">)</span></span>
+<span><span class="va">design_check</span><span class="op">$</span><span class="va">contrasts</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">permutation</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sn_test_abundance.html">sn_test_abundance</a></span><span class="op">(</span></span>
 <span>  <span class="va">pbmc</span>,</span>
 <span>  method <span class="op">=</span> <span class="st">"permutation"</span>,</span>
@@ -231,7 +246,7 @@ covariate.</p>
 <p>The built-in sample-aware Augur path holds out complete biological
 samples and permutes sample labels. Thus, the displayed AUC and
 empirical p-value do not count cells as independent replicates.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">priority</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sn_prioritize_states.html">sn_prioritize_states</a></span><span class="op">(</span></span>
 <span>  <span class="va">pbmc</span>,</span>
 <span>  method <span class="op">=</span> <span class="st">"augur"</span>,</span>
@@ -260,7 +275,7 @@ upper-quartile log2-normalized RSEM TPM. The phenotype is the curated
 primary-versus-metastatic label, named and aligned to the bulk columns.
 A backend error is printed as a failed status and is never replaced by a
 hand-made selection table.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">melanoma</span> <span class="op">&lt;-</span> <span class="fu">qs2</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/qs2/man/qs_read.html" class="external-link">qs_read</a></span><span class="op">(</span><span class="va">melanoma_path</span><span class="op">)</span></span>
 <span><span class="va">tcga</span> <span class="op">&lt;-</span> <span class="fu">qs2</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/qs2/man/qs_read.html" class="external-link">qs_read</a></span><span class="op">(</span><span class="va">tcga_path</span><span class="op">)</span></span>
 <span><span class="va">bulk_phenotype</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span></span>
