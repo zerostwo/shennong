@@ -141,6 +141,7 @@ reference:
       - sn_build_result_bundle
       - sn_validate_result_bundle
       - sn_export_result_bundle
+      - sn_read_result_bundle
       - sn_check_acceleration
       - sn_enable_acceleration
       - sn_disable_acceleration
@@ -162,6 +163,7 @@ reference:
       - shennong_gene_annotations
       - shennong_signature_catalog
       - sn_list_10x_paths
+      - sn_get_feature_coverage
       - sn_read
       - sn_write
       - sn_set_layer_backend
@@ -294,6 +296,7 @@ reference:
       - sn_plot_spatial_communication
   - title: Composition and Comparative Analysis
     contents:
+      - sn_check_sample_design
       - sn_test_abundance
       - sn_plot_abundance
       - sn_prioritize_states

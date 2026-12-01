@@ -32,8 +32,9 @@ type or cell-cycle phase.}
 \item{contrast}{Character vector of length 2 giving the group levels as
 \code{c(case, control)}.}
 
-\item{min_cells}{Minimum number of cells required per sample before that
-sample is retained for comparison. Defaults to \code{20}.}
+\item{min_cells}{Minimum number of cells with a recorded \code{variable}
+per sample. Missing condition labels inherit the sample's known condition.
+Samples without a known condition are excluded. Defaults to \code{20}.}
 
 \item{pseudocount}{Cell-count correction used only when either comparison
 group has zero mean abundance. The correction is converted to a

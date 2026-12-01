@@ -128,7 +128,6 @@
 }
 
 .sn_result_bundle_credential_paths <- function(value, path = "bundle") {
-  if (!is.list(value) && !is.data.frame(value)) return(character())
   value_names <- names(value)
   hits <- character()
   if (!is_null(value_names)) {
@@ -138,6 +137,7 @@
       hits <- paste0(path, "$", value_names[sensitive])
     }
   }
+  if (!is.list(value)) return(hits)
   children <- unlist(lapply(seq_along(value), function(index) {
     child_name <- value_names[[index]] %||% as.character(index)
     .sn_result_bundle_credential_paths(
@@ -323,14 +323,17 @@
 }
 
 .sn_result_bundle_json <- function(bundle, pretty = FALSE) {
-  if ("serialization" %in% names(bundle)) {
-    stop("`serialization` is generated during export; supply a native Result Bundle.", call. = FALSE)
+  if (any(c("serialization", "r_structure") %in% names(bundle))) {
+    stop("Serialization metadata (`serialization`, `r_structure`) is generated during export; supply a native Result Bundle.", call. = FALSE)
   }
   payload <- unclass(bundle)
+  structure_record <- .sn_bundle_structure(payload)
+  payload <- .sn_bundle_wire_values(payload)
   payload$serialization <- list(
     schema = "shennong.dev/r-array-metadata/v1",
     arrays = .sn_result_bundle_array_metadata(payload)
   )
+  payload$r_structure <- list(schema = "shennong.dev/r-structure/v1", root = structure_record)
   encoded <- jsonlite::toJSON(
     payload,
     auto_unbox = TRUE,
@@ -436,6 +439,17 @@
         )
       )
     }
+    source <- if (is.list(bundle$result)) bundle$result$provenance else NULL
+    if (is.list(source)) {
+      expected <- list(package_versions = source$package_versions %||% list(),
+        random_seed = source$random_seed %||% NA_integer_,
+        result_timestamp = source$timestamp %||% NA_character_)
+      for (field in names(expected)) {
+        if (!identical(provenance[[field]], expected[[field]])) {
+          errors <- c(errors, paste0("`provenance$", field, "` disagrees with the bundled result."))
+        }
+      }
+    }
     if (!is.list(provenance[["package_versions"]])) {
       errors <- c(errors, "`provenance$package_versions` must be a list.")
     }
@@ -473,7 +487,7 @@
   list(valid = length(errors) == 0L, errors = unique(errors), warnings = warnings)
 }
 
-#' Build, validate, and export a Shennong Result Bundle v1
+#' Build, validate, export, and read a Shennong Result Bundle v1
 #'
 #' A Result Bundle is the package-owned, JSON-compatible handoff boundary
 #' between a validated Shennong analysis result and an external orchestrator.
@@ -491,9 +505,14 @@
 #' named and unnamed entries when their resulting JSON field keys are unique.
 #' Consumers restoring array identities must use these records. Only atomic
 #' arrays are supported; convert list arrays to lists of atomic arrays first.
-#' Duplicate JSON field keys are rejected rather than renamed. Metadata is
-#' generated on export; validation/export accept native R bundles, not a
-#' JSON-decoded object. The outer Result Bundle v1 and value paths are unchanged.
+#' The top-level `r_structure` extension (`shennong.dev/r-structure/v1`) records
+#' vector types and labels, table columns and row names, and list structure.
+#' [sn_read_result_bundle()] uses both extensions to restore and validate the
+#' JSON-compatible result. Legacy files emit a warning. The reader restores
+#' recorded array axes and values and infers table columns from their rows;
+#' vector names and types omitted by legacy writers cannot be recovered.
+#' Duplicate JSON field keys and disagreements between the result and bundle
+#' copies of its package versions, random seed and timestamp are rejected.
 #'
 #' @param result A canonical Shennong analysis result accepted by
 #'   [sn_validate_result()].
@@ -513,11 +532,12 @@
 #' @param bundle A Result Bundle to validate or export.
 #' @param error If `TRUE`, stop for an invalid bundle. If `FALSE`, return a
 #'   validation report.
-#' @param path Destination JSON file.
+#' @param path Local JSON file to read or write.
 #' @param pretty Write indented JSON.
 #' @param overwrite Replace an existing destination file.
 #'
-#' @return `sn_build_result_bundle()` returns an `sn_result_bundle` list.
+#' @return `sn_build_result_bundle()` and `sn_read_result_bundle()` return a validated
+#'   `sn_result_bundle` list.
 #'   `sn_validate_result_bundle()` returns a report with `valid`, `errors`, and
 #'   `warnings`. `sn_export_result_bundle()` invisibly returns the normalized
 #'   file path, byte size, and SHA-256 digest of the exported JSON.
@@ -538,7 +558,9 @@
 #' bundle <- sn_build_result_bundle(result)
 #' sn_validate_result_bundle(bundle, error = FALSE)
 #' path <- tempfile(fileext = ".json")
-#' sn_export_result_bundle(bundle, path)
+#' receipt <- sn_export_result_bundle(bundle, path)
+#' restored <- sn_read_result_bundle(path, expected_sha256 = receipt$digest$value)
+#' restored$result$tables$primary
 #' unlink(path)
 #'
 #' @name result_bundle

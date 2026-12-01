@@ -398,6 +398,11 @@ sn_plot_spatial_neighborhood(core_neighborhood, type = "enrichment")
 sn_plot_spatial_neighborhood(core_neighborhood, type = "cooccurrence")
 ```
 
+When mapping a feature in a partially measured assay, pass the cells with
+coordinates and measurements in the selected layer. In a split assay, cells
+from a layer missing that feature appear in the missing-value color. Use
+`sn_get_feature_coverage()` to check the layer and sample denominators.
+
 ## Spatially variable features with Moran's I
 
 The core backend builds a memory-bounded spatial KNN graph and retains the

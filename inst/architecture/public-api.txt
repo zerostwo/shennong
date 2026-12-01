@@ -50,6 +50,7 @@ sn_call_trajectory
 sn_check_acceleration
 sn_check_file
 sn_check_pixi
+sn_check_sample_design
 sn_check_usage_tracking
 sn_check_version
 sn_compare_composition
@@ -88,6 +89,7 @@ sn_get_codex_skill_path
 sn_get_de_result
 sn_get_deconvolution_result
 sn_get_enrichment_result
+sn_get_feature_coverage
 sn_get_figure_spec
 sn_get_integration_control_template
 sn_get_interpretation_result
@@ -212,6 +214,7 @@ sn_prepare_pixi_environment
 sn_prepare_results_evidence
 sn_prioritize_states
 sn_read
+sn_read_result_bundle
 sn_recommend_figure_size
 sn_remove_ambient_contamination
 sn_review_annotation

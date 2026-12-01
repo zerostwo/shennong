@@ -46,8 +46,10 @@ requires a trained Coralysis reference stored under
 \code{reference@misc$coralysis}; \code{"scanvi"} and \code{"scarches"} use
 the scVI-family pixi backend.}
 
-\item{prediction_prefix}{Prefix for metadata columns added to
-\code{query}. Defaults to \code{paste0(label_by, "_transfer")}.}
+\item{prediction_prefix}{Prefix for predicted metadata columns. Defaults to
+the result ID. If predictions would collide with existing metadata or a
+compatibility record, a numbered suffix is added to the prefix. Retrieve
+the actual prefix and column names from the stored result's parameters.}
 
 \item{normalization_method}{Normalization method passed to
 \code{Seurat::FindTransferAnchors()}.}
@@ -94,9 +96,8 @@ SingleCellExperiment.}
 
 \item{verbose}{Whether to print Seurat progress messages.}
 
-\item{result_id}{Optional explicit result identifier. When supplied, it also
-becomes the prediction metadata prefix and overrides
-\code{prediction_prefix}.}
+\item{result_id}{Optional identifier for the stored annotation result.
+Defaults to the requested prediction prefix, or \code{"label_transfer"}.}
 
 \item{...}{Additional arguments passed to \code{Seurat::FindTransferAnchors()}.}
 }

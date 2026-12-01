@@ -78,6 +78,7 @@ sn_prepare_enrichment_evidence,interpretation_reporting,Evidence packaging rathe
 sn_prepare_pixi_environment,runtime_admin,Runtime preparation rather than analysis execution
 sn_prepare_results_evidence,interpretation_reporting,Evidence packaging rather than quantitative analysis
 sn_read,io_project,Data input rather than analysis execution
+sn_read_result_bundle,result_management,Typed result handoff readback and consistency checks
 sn_run_llm,interpretation_reporting,Language-model invocation rather than quantitative analysis
 sn_set_cibersortx_credentials,runtime_admin,Credential configuration rather than analysis execution
 sn_set_layer_backend,io_project,Layer storage conversion rather than analysis execution

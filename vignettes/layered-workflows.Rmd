@@ -83,6 +83,29 @@ data.frame(
 The object retains measured RNA and ADT counts. Normalized `data` layers are
 created only by the workflows that require them.
 
+## Check feature coverage before interpreting a zero
+
+For a marker panel, read the physical layer before comparing detection across
+samples. The following table retains all 20 sample denominators from the
+selected Kotliarov PBMC cells, including samples where a marker has no measured
+values.
+
+```{r feature-coverage}
+marker_coverage <- sn_get_feature_coverage(
+  pbmc, features = c("CD3D", "NKG7", "MS4A1"), assay = "RNA", layer = "counts",
+  sample_by = "real_sample"
+)
+head(marker_coverage[, c("sample", "feature", "feature_present", "n_cells",
+  "n_layer_cells", "n_measured", "n_nonzero", "fraction_nonzero")])
+```
+
+`n_cells` counts all selected object cells in the sample. `n_measured` counts
+finite observations for this marker in the layer, including zeros.
+`fraction_nonzero` uses those measured cells as its denominator and is missing
+when the denominator is zero. To inspect split assays, omit `layer` or pass a
+vector of exact physical names such as `c("counts.A", "counts.B")`; each layer
+has its own rows.
+
 ## Cluster from a selected layer
 
 `sn_run_cluster()` temporarily uses the requested layer for the workflow and

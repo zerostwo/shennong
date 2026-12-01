@@ -383,7 +383,7 @@ sn_plot_survival <- function(x, adjusted_p_value = NULL,
       ggplot2::aes(x = .data$time, y = .data$cumulative_hazard, color = .data$group,
                    group = interaction(.data$feature, .data$group))
     ) +
-      ggplot2::geom_step(linewidth = 0.7) +
+      ggplot2::geom_step(linewidth = 0.7, na.rm = TRUE) +
       ggplot2::facet_wrap(~feature, scales = "free_x") +
       ggplot2::labs(x = "Time", y = "Cumulative hazard", color = "Group") +
       ggplot2::theme_bw()

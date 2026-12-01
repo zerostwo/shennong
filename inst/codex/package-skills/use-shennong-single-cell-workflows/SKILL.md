@@ -55,6 +55,10 @@ assay/layer semantics, biological replicates, and stored-result provenance.
   backend packages should use backend-specific names such as Seurat's `slot`
 - standardize RNA feature identity before normalization/clustering; gene-symbol
   rebuilding invalidates RNA-derived reductions, graphs, and command records
+- inspect `sn_check_sample_design()` for retained donor/condition profiles,
+  complete pairs, design rank and the direction of the requested contrast
+- use `sn_get_feature_coverage()` to report the measured and nonzero counts
+  for a feature in each physical assay layer, sample and cell group
 - for pseudobulk, select a raw/corrected count-named layer: DESeq2 requires
   integer values, while edgeR/limma accept finite non-negative fractional
   corrected counts; use `subset_levels` only with observed `subset_by` labels

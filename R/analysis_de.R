@@ -479,39 +479,9 @@
       next
     }
 
-    profiles <- unique(meta_subset[, c(".pb_sample", ".pb_group"), drop = FALSE])
-    groups_by_sample <- split(profiles$.pb_group, profiles$.pb_sample)
-    groups_by_sample <- lapply(groups_by_sample, unique)
-    repeated_samples <- vapply(groups_by_sample, length, integer(1)) > 1L
-    auto_design <- is_null(design)
-    if (auto_design) {
-      independent <- all(!repeated_samples)
-      paired <- all(vapply(
-        groups_by_sample,
-        function(groups) setequal(groups, c(ident_1, ident_2)),
-        logical(1)
-      ))
-      if (!independent && !paired) {
-        stop(
-          "Pseudobulk samples have a mixture of paired and unpaired group profiles. Supply an explicit full-rank design or use unique biological sample IDs.",
-          call. = FALSE
-        )
-      }
-      if (paired && length(groups_by_sample) < 2L) {
-        next
-      }
-      design_formula <- if (paired) ~.pb_sample + .pb_group else ~.pb_group
-      current_contrast <- c(".pb_group", ident_1, ident_2)
-    } else {
-      if (any(repeated_samples) && !sample_col %in% design_variables) {
-        stop(
-          "The pseudobulk `design` must include `sample_by` when the same biological unit contributes both contrast groups.",
-          call. = FALSE
-        )
-      }
-      design_formula <- design
-      current_contrast <- contrast
-    }
+    pairing <- .sn_sample_pairing(meta_subset$.pb_sample, meta_subset$.pb_group, contrast[2:3])
+    design_formula <- .sn_pseudobulk_formula(design, sample_col, pairing$type)
+    current_contrast <- if (is.null(design)) c(".pb_group", ident_1, ident_2) else contrast
 
     profile_columns <- unique(c(sample_col, group_by, design_variables))
     for (column in profile_columns) {

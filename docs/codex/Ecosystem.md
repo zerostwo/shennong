@@ -46,7 +46,11 @@ The adopted cross-repository contracts are:
   materialization metadata for ShennongData-to-analysis handoff;
 - `shennong.dev/analysis-result-bundle/v1`: a credential-free candidate result
   with canonical analysis result, input references, execution/package
-  provenance, and output artifact descriptors;
+  provenance, and output artifact descriptors. Shennong writes optional
+  `r_structure` metadata for local typed readback alongside the existing
+  array extension. Its installed schema is `contracts/r-structure-v1.schema.json`.
+  The Runtime consumer can read the existing value paths for the inner analysis
+  schema versions it accepts. Its version boundary is documented below;
 - `shennong.dev/runtime-r-toolchain/v1`: Runtime's canonical Shennong and
   ShennongData package commits, source digests, package versions, and lock
   digest;

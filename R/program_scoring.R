@@ -361,6 +361,58 @@ sn_score_programs <- function(object,
   if (isTRUE(return_object)) object else sn_get_result(object, "program_scoring", result_id)
 }
 
+.sn_compare_program_stratum <- function(table, contrast, method) {
+  programs <- unique(table$program)
+  group <- table$group[[1L]]
+  table <- table[table$condition %in% contrast, , drop = FALSE]
+  profiles <- unique(table[c("condition", "sample")])
+  profiles <- profiles[order(match(profiles$condition, contrast), profiles$sample), , drop = FALSE]
+  profiles$profile <- seq_len(nrow(profiles))
+  observed <- merge(table, profiles, by = c("condition", "sample"), sort = FALSE)
+  scores <- matrix(NA_real_, nrow = length(programs), ncol = nrow(profiles))
+  scores[cbind(match(observed$program, programs), observed$profile)] <- observed$score
+
+  # Only programs with the same finite sample/condition profiles share a fit.
+  masks <- vapply(seq_along(programs), function(i) {
+    paste(which(is.finite(scores[i, ])), collapse = ",")
+  }, character(1))
+  families <- split(seq_along(programs), masks)
+  dplyr::bind_rows(lapply(families, function(rows) {
+    keep <- is.finite(scores[rows[[1L]], ])
+    values <- scores[rows, keep, drop = FALSE]
+    samples <- profiles$sample[keep]
+    condition <- factor(profiles$condition[keep], levels = contrast)
+    left <- which(condition == contrast[[1L]])
+    right <- which(condition == contrast[[2L]])
+    paired <- length(intersect(samples[left], samples[right])) > 0L
+    if (paired && !setequal(samples[left], samples[right])) {
+      stop("Program comparison contains a mixture of paired and unpaired samples; select complete donor pairs or independent sample IDs.", call. = FALSE)
+    }
+    if (paired) right <- right[match(samples[left], samples[right])]
+    mean_1 <- if (length(left)) rowMeans(values[, left, drop = FALSE]) else NA_real_
+    mean_2 <- if (length(right)) rowMeans(values[, right, drop = FALSE]) else NA_real_
+    p <- rep(NA_real_, length(rows))
+    if (length(left) && length(right)) {
+      if (method == "wilcox") {
+        p <- vapply(seq_along(rows), function(i) {
+          suppressWarnings(stats::wilcox.test(values[i, left], values[i, right],
+                                              paired = paired, exact = FALSE)$p.value)
+        }, numeric(1))
+      } else if ((paired && length(left) > 1L) || (!paired && ncol(values) > 2L)) {
+        donor <- factor(samples)
+        design <- stats::model.matrix(if (paired) ~ 0 + condition + donor else ~ 0 + condition)
+        coefficient <- matrix(c(1, -1, rep(0, ncol(design) - 2L)), ncol = 1L)
+        fit <- limma::contrasts.fit(limma::lmFit(values, design), coefficient)
+        p <- limma::eBayes(fit)$p.value[, 1L]
+      }
+    }
+    p[!is.finite(p)] <- NA_real_
+    tibble::tibble(group = group, program = programs[rows], comparison = paste(contrast, collapse = " vs "),
+                   estimate = mean_1 - mean_2, mean_1 = mean_1, mean_2 = mean_2,
+                   n_1 = length(left), n_2 = length(right), paired = paired, p_value = unname(p))
+  }))
+}
+
 #' Test program activity between conditions
 #'
 #' Aggregates cell-level scores to the sample level before inference when
@@ -369,6 +421,9 @@ sn_score_programs <- function(object,
 #' Complete pairs sharing the same sample ID across conditions use a paired
 #' Wilcoxon test or a sample-adjusted limma model. A mixture of paired and
 #' unpaired samples is rejected. The result table records \code{paired}.
+#' Within each stratum, limma moderates variance across programs sharing
+#' the same finite sample/condition profiles. Fits with no residual degrees
+#' of freedom return a missing p-value.
 #'
 #' @param object A Seurat object containing a stored program-scoring result.
 #' @param source_result_id Stored scoring result identifier.
@@ -445,52 +500,10 @@ sn_test_programs <- function(object,
   if (length(contrast) != 2L || anyDuplicated(contrast) || any(!contrast %in% conditions)) {
     stop("`contrast` must contain two observed condition levels.", call. = FALSE)
   }
-  comparison <- paste(contrast[[1]], "vs", contrast[[2]])
-  test_groups <- split(aggregated, interaction(match(aggregated$group, unique(aggregated$group)), match(aggregated$program, unique(aggregated$program)), drop = TRUE))
-  tests <- dplyr::bind_rows(lapply(test_groups, function(table) {
-    group <- table$group[[1]]
-    program <- table$program[[1]]
-    table <- table[table$condition %in% contrast, , drop = FALSE]
-    left <- table[table$condition == contrast[[1]], , drop = FALSE]
-    right <- table[table$condition == contrast[[2]], , drop = FALSE]
-    paired <- length(intersect(left$sample, right$sample)) > 0L
-    if (paired && !setequal(left$sample, right$sample)) {
-      stop("Program comparison contains a mixture of paired and unpaired samples; select complete donor pairs or independent sample IDs.", call. = FALSE)
-    }
-    if (paired) right <- right[match(left$sample, right$sample), , drop = FALSE]
-    x <- left$score
-    y <- right$score
-    estimate <- mean(x, na.rm = TRUE) - mean(y, na.rm = TRUE)
-    if (length(x) == 0L || length(y) == 0L) {
-      p_value <- NA_real_
-    } else if (method == "wilcox") {
-      p_value <- suppressWarnings(stats::wilcox.test(x, y, paired = paired, exact = FALSE)$p.value)
-    } else {
-      check_installed("limma", reason = "to test program scores with limma.")
-      response <- c(x, y)
-      condition <- factor(c(rep(contrast[[1]], length(x)), rep(contrast[[2]], length(y))), levels = contrast)
-      sample <- factor(c(left$sample, right$sample))
-      design <- stats::model.matrix(if (paired) ~0 + condition + sample else ~0 + condition)
-      fit <- limma::lmFit(matrix(response, nrow = 1), design)
-      contrast_matrix <- matrix(c(1, -1, rep(0, ncol(design) - 2L)), ncol = 1)
-      fit <- limma::eBayes(limma::contrasts.fit(fit, contrast_matrix))
-      p_value <- fit$p.value[[1]]
-    }
-    if (!is.finite(p_value)) p_value <- NA_real_
-    if (!is.finite(estimate)) estimate <- NA_real_
-    tibble::tibble(
-      group = group,
-      program = program,
-      comparison = comparison,
-      estimate = estimate,
-      mean_1 = if (length(x)) mean(x, na.rm = TRUE) else NA_real_,
-      mean_2 = if (length(y)) mean(y, na.rm = TRUE) else NA_real_,
-      n_1 = length(x),
-      n_2 = length(y),
-      paired = paired,
-      p_value = p_value
-    )
-  }))
+  if (method == "limma") check_installed("limma", reason = "to test program scores with limma.")
+  strata <- split(aggregated, match(aggregated$group, unique(aggregated$group)))
+  tests <- dplyr::bind_rows(lapply(strata, .sn_compare_program_stratum,
+                                   contrast = contrast, method = method))
   tests$adjusted_p_value <- stats::p.adjust(tests$p_value, method = "BH")
   result_id <- result_id %||% paste0(source_result_id, "_", condition_by)
   result <- list(

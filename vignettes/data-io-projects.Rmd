@@ -131,12 +131,13 @@ head(pbmc[[]][, c("real_sample", "real_batch", "nCount_RNA", "nFeature_RNA", "pe
 
 Real projects often start with several Cell Ranger outputs. `sn_list_10x_paths()`
 scans a directory tree and returns the paths Shennong can feed back into
-`sn_initialize_seurat_object()`.
+`sn_initialize_seurat_object()`. Select `path_type = "filtered_h5"` or
+`"raw_h5"` to request H5 files when MEX directories and H5 coexist.
 
 ```{r discover-10x, eval = FALSE}
 tenx_paths <- sn_list_10x_paths(
   path = "data/cellranger",
-  what = "filtered"
+  path_type = "filtered"
 )
 
 pbmc_samples <- sn_initialize_seurat_object(
@@ -323,7 +324,9 @@ sn_install_codex_skill(destination = ".codex/skills")
 
 ## Preserve matrix objects during handoff
 
-`sn_write()` preserves matrix classes and dimnames in RDS, RData, and QS2.
+`sn_write()` preserves matrix classes and dimnames in RDS, RData
+(`.RData` and `.rda`) and QS2. `sn_read(directory)` detects packed
+BPCells matrix directories produced by `sn_set_layer_backend()`.
 CSV and other tabular formats continue to write tables. Dense numeric and
 sparse matrices can be written directly to BPCells directories or 10x HDF5:
 

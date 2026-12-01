@@ -441,8 +441,9 @@ sn_calculate_roe <- function(x,
 #'   type or cell-cycle phase.
 #' @param contrast Character vector of length 2 giving the group levels as
 #'   \code{c(case, control)}.
-#' @param min_cells Minimum number of cells required per sample before that
-#'   sample is retained for comparison. Defaults to \code{20}.
+#' @param min_cells Minimum number of cells with a recorded \code{variable}
+#'   per sample. Missing condition labels inherit the sample's known condition.
+#'   Samples without a known condition are excluded. Defaults to \code{20}.
 #' @param pseudocount Cell-count correction used only when either comparison
 #'   group has zero mean abundance. The correction is converted to a
 #'   sample-specific percentage using that sample's total cell count. Defaults
@@ -507,6 +508,13 @@ sn_compare_composition <- function(x,
   }
 
   .sn_validate_constant_within_sample(metadata, sample_col = sample_by, group_col = group_by)
+
+  # Recover the single known condition for every cell in a biological sample.
+  # Count only annotated cells, using the same denominator as the proportions.
+  known <- !is.na(metadata[[sample_by]]) & !is.na(metadata[[group_by]])
+  sample_labels <- unique(metadata[known, c(sample_by, group_by), drop = FALSE])
+  metadata[[group_by]] <- sample_labels[[group_by]][match(metadata[[sample_by]], sample_labels[[sample_by]])]
+  metadata <- metadata[!is.na(metadata[[variable]]), , drop = FALSE]
 
   sample_info <- metadata |>
     dplyr::filter(!is.na(.data[[sample_by]]), !is.na(.data[[group_by]])) |>

@@ -157,7 +157,10 @@ or source-to-final-label flows; no optional Sankey backend is needed.
 ## Compare sample-level proportions
 
 `sn_compare_composition()` summarizes each sample first, then compares those
-sample-level proportions between conditions. That avoids pseudo-replication.
+sample-level proportions between conditions. Its denominator and the
+`min_cells` threshold count cells with a recorded category. If a sample has
+one known condition, its annotated cells inherit that condition even if some
+of their metadata rows omit it. Samples with conflicting labels raise an error.
 
 ```{r compare-composition}
 comparison <- sn_compare_composition(
