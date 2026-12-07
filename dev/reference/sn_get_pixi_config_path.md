@@ -22,4 +22,5 @@ A path to the package-bundled `pixi.toml` template.
 
 ``` r
 sn_get_pixi_config_path("scvi")
+#> [1] "/tmp/RtmpGQqYqt/temp_libpath1e57e9504dc/Shennong/pixi/scvi/pixi.toml"
 ```

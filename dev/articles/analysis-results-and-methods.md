@@ -238,7 +238,7 @@ qc_copy$provenance
 #> 
 #> 
 #> $timestamp
-#> [1] "2026-12-01 21:43:38 UTC"
+#> [1] "2026-12-07 11:46:11 UTC"
 #> 
 #> $random_seed
 #> [1] NA
@@ -328,7 +328,7 @@ handoff[c("size_bytes", "digest")]
 #> [1] "sha256"
 #> 
 #> $digest$value
-#> [1] "bc520e9637d743f6e252a6c501bb977235f42d1c942d9e05177c2b2ec2ffef2b"
+#> [1] "bb12bcb112dd6b8dd4b98888e9178d64cc499db657dc6c7bdf7c13cf595d08bd"
 restored <- sn_read_result_bundle(bundle_path, expected_sha256 = handoff$digest$value)
 restored$result$tables$primary
 #>          sample n_cells median_nCount median_nFeature median_percent_mt

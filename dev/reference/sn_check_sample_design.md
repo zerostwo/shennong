@@ -104,5 +104,16 @@ meta <- expand.grid(donor = c("S1", "S2", "S3"), condition = c("pre", "post"),
 check <- sn_check_sample_design(meta, "donor", "condition", c("post", "pre"),
                                 subset_by = "type", min_cells = 2)
 check$summary
+#>   stratum program case control n_case_before n_control_before n_pairs_before
+#> 1       T    <NA> post     pre             3                3              3
+#> 2       B    <NA> post     pre             3                3              3
+#>   n_case n_control n_pairs pairing rank coefficients residual_df estimable
+#> 1      3         3       3  paired    4            4           2      TRUE
+#> 2      3         3       3  paired    4            4           2      TRUE
+#>                    reason
+#> 1 sample design estimable
+#> 2 sample design estimable
 check$contrasts[[1]]
+#>   (Intercept)  .pb_sampleS2  .pb_sampleS3 .pb_grouppost 
+#>             0             0             0             1 
 ```

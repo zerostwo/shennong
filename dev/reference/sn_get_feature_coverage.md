@@ -64,4 +64,12 @@ if (requireNamespace("SeuratObject", quietly = TRUE)) {
   obj <- SeuratObject::CreateSeuratObject(counts)
   sn_get_feature_coverage(obj, c("CD3D", "MISSING"), layer = "counts")
 }
+#> Warning: Data is of class matrix. Coercing to dgCMatrix.
+#> # A tibble: 2 × 12
+#>   assay layer  sample group feature feature_present n_cells n_layer_cells
+#>   <chr> <chr>  <chr>  <chr> <chr>   <lgl>             <int>         <int>
+#> 1 RNA   counts all    all   CD3D    TRUE                  2             2
+#> 2 RNA   counts all    all   MISSING FALSE                 2             2
+#> # ℹ 4 more variables: n_measured <int>, n_nonzero <int>,
+#> #   fraction_measured <dbl>, fraction_nonzero <dbl>
 ```

@@ -34,4 +34,34 @@ A named list of runtime paths.
 
 ``` r
 sn_get_pixi_paths("scvi", runtime_dir = tempfile("shennong-home-"))
+#> $environment
+#> [1] "scvi"
+#> 
+#> $family
+#> [1] "scvi"
+#> 
+#> $runtime_dir
+#> [1] "/tmp/Rtmp6FwOnD/shennong-home-1eb0743055ad"
+#> 
+#> $pixi_root
+#> [1] "/tmp/Rtmp6FwOnD/shennong-home-1eb0743055ad/pixi"
+#> 
+#> $pixi_home
+#> [1] "/tmp/Rtmp6FwOnD/shennong-home-1eb0743055ad/pixi/home"
+#> 
+#> $project_dir
+#> [1] "/tmp/Rtmp6FwOnD/shennong-home-1eb0743055ad/pixi/scvi"
+#> 
+#> $source_config_path
+#> [1] "/tmp/RtmpGQqYqt/temp_libpath1e57e9504dc/Shennong/pixi/scvi/pixi.toml"
+#> 
+#> $manifest_path
+#> [1] "/tmp/Rtmp6FwOnD/shennong-home-1eb0743055ad/pixi/scvi/pixi.toml"
+#> 
+#> $workspace_env_dir
+#> [1] "/tmp/Rtmp6FwOnD/shennong-home-1eb0743055ad/pixi/scvi/.pixi/envs"
+#> 
+#> $runs_dir
+#> [1] "/tmp/Rtmp6FwOnD/shennong-home-1eb0743055ad/runs"
+#> 
 ```

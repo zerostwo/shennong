@@ -131,9 +131,22 @@ result <- list(
 )
 bundle <- sn_build_result_bundle(result)
 sn_validate_result_bundle(bundle, error = FALSE)
+#> $valid
+#> [1] TRUE
+#> 
+#> $errors
+#> character(0)
+#> 
+#> $warnings
+#> character(0)
+#> 
+#> attr(,"class")
+#> [1] "sn_result_bundle_validation" "list"                       
 path <- tempfile(fileext = ".json")
 receipt <- sn_export_result_bundle(bundle, path)
 restored <- sn_read_result_bundle(path, expected_sha256 = receipt$digest$value)
 restored$result$tables$primary
+#>   feature value
+#> 1   gene1     1
 unlink(path)
 ```
