@@ -24,5 +24,5 @@ The resulting path string.
 ``` r
 tmp_dir <- tempfile("shennong-")
 sn_set_path(tmp_dir)
-#> /tmp/Rtmp6FwOnD/shennong-1eb0125ab23e
+#> /tmp/RtmpqQ7cub/shennong-1edc751086b4
 ```

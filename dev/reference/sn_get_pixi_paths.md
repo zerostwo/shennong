@@ -41,27 +41,27 @@ sn_get_pixi_paths("scvi", runtime_dir = tempfile("shennong-home-"))
 #> [1] "scvi"
 #> 
 #> $runtime_dir
-#> [1] "/tmp/Rtmp6FwOnD/shennong-home-1eb0743055ad"
+#> [1] "/tmp/RtmpqQ7cub/shennong-home-1edc41cd41ec"
 #> 
 #> $pixi_root
-#> [1] "/tmp/Rtmp6FwOnD/shennong-home-1eb0743055ad/pixi"
+#> [1] "/tmp/RtmpqQ7cub/shennong-home-1edc41cd41ec/pixi"
 #> 
 #> $pixi_home
-#> [1] "/tmp/Rtmp6FwOnD/shennong-home-1eb0743055ad/pixi/home"
+#> [1] "/tmp/RtmpqQ7cub/shennong-home-1edc41cd41ec/pixi/home"
 #> 
 #> $project_dir
-#> [1] "/tmp/Rtmp6FwOnD/shennong-home-1eb0743055ad/pixi/scvi"
+#> [1] "/tmp/RtmpqQ7cub/shennong-home-1edc41cd41ec/pixi/scvi"
 #> 
 #> $source_config_path
-#> [1] "/tmp/RtmpGQqYqt/temp_libpath1e57e9504dc/Shennong/pixi/scvi/pixi.toml"
+#> [1] "/tmp/Rtmp0ry6oC/temp_libpath1e824d4b7a9f/Shennong/pixi/scvi/pixi.toml"
 #> 
 #> $manifest_path
-#> [1] "/tmp/Rtmp6FwOnD/shennong-home-1eb0743055ad/pixi/scvi/pixi.toml"
+#> [1] "/tmp/RtmpqQ7cub/shennong-home-1edc41cd41ec/pixi/scvi/pixi.toml"
 #> 
 #> $workspace_env_dir
-#> [1] "/tmp/Rtmp6FwOnD/shennong-home-1eb0743055ad/pixi/scvi/.pixi/envs"
+#> [1] "/tmp/RtmpqQ7cub/shennong-home-1edc41cd41ec/pixi/scvi/.pixi/envs"
 #> 
 #> $runs_dir
-#> [1] "/tmp/Rtmp6FwOnD/shennong-home-1eb0743055ad/runs"
+#> [1] "/tmp/RtmpqQ7cub/shennong-home-1edc41cd41ec/runs"
 #> 
 ```

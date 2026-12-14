@@ -231,9 +231,9 @@ if (requireNamespace("Seurat", quietly = TRUE)) {
   sn_list_results(obj, type = "de")
   sn_get_result(obj, type = "de", result_id = "celltype_markers")
 }
-#> INFO [2026-12-07 11:45:15] Initializing Seurat object for project: Shennong.
-#> INFO [2026-12-07 11:45:15] Running QC metrics for human.
-#> INFO [2026-12-07 11:45:15] Seurat object initialization complete.
+#> INFO [2026-12-14 17:37:50] Initializing Seurat object for project: Shennong.
+#> INFO [2026-12-14 17:37:50] Running QC metrics for human.
+#> INFO [2026-12-14 17:37:50] Seurat object initialization complete.
 #> For a (much!) faster implementation of the Wilcoxon Rank Sum Test,
 #> (default method for FindMarkers) please install the presto package
 #> --------------------------------------------
@@ -368,7 +368,7 @@ if (requireNamespace("Seurat", quietly = TRUE)) {
 #> 
 #> 
 #> $provenance$timestamp
-#> [1] "2026-12-07 11:45:15 UTC"
+#> [1] "2026-12-14 17:37:51 UTC"
 #> 
 #> $provenance$random_seed
 #> [1] NA

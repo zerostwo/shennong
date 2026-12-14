@@ -203,20 +203,20 @@ sn_list_results(object)
 #> # A tibble: 2 × 8
 #>   collection       type       result_id analysis method created_at n_rows source
 #>   <chr>            <chr>      <chr>     <chr>    <chr>  <chr>       <int> <chr> 
-#> 1 shennong.results qc_assess… example_… qc_asse… unkno… 2026-12-0…      1 NA    
-#> 2 shennong.results qc_assess… qc_copy   qc_asse… unkno… 2026-12-0…      1 NA
+#> 1 shennong.results qc_assess… example_… qc_asse… unkno… 2026-12-1…      1 NA    
+#> 2 shennong.results qc_assess… qc_copy   qc_asse… unkno… 2026-12-1…      1 NA
 sn_list_results(object, type = "qc_assessment")
 #> # A tibble: 2 × 8
 #>   collection       type       result_id analysis method created_at n_rows source
 #>   <chr>            <chr>      <chr>     <chr>    <chr>  <chr>       <int> <chr> 
-#> 1 shennong.results qc_assess… example_… qc_asse… unkno… 2026-12-0…      1 NA    
-#> 2 shennong.results qc_assess… qc_copy   qc_asse… unkno… 2026-12-0…      1 NA
+#> 1 shennong.results qc_assess… example_… qc_asse… unkno… 2026-12-1…      1 NA    
+#> 2 shennong.results qc_assess… qc_copy   qc_asse… unkno… 2026-12-1…      1 NA
 sn_list_results(object, include_artifacts = TRUE)
 #> # A tibble: 2 × 8
 #>   collection       type       result_id analysis method created_at n_rows source
 #>   <chr>            <chr>      <chr>     <chr>    <chr>  <chr>       <int> <chr> 
-#> 1 shennong.results qc_assess… example_… qc_asse… unkno… 2026-12-0…      1 NA    
-#> 2 shennong.results qc_assess… qc_copy   qc_asse… unkno… 2026-12-0…      1 NA
+#> 1 shennong.results qc_assess… example_… qc_asse… unkno… 2026-12-1…      1 NA    
+#> 2 shennong.results qc_assess… qc_copy   qc_asse… unkno… 2026-12-1…      1 NA
 
 qc_copy <- sn_get_result(
   object,
@@ -238,7 +238,7 @@ qc_copy$provenance
 #> 
 #> 
 #> $timestamp
-#> [1] "2026-12-07 11:46:11 UTC"
+#> [1] "2026-12-14 17:38:46 UTC"
 #> 
 #> $random_seed
 #> [1] NA
@@ -259,7 +259,7 @@ sn_list_results(object)
 #> # A tibble: 1 × 8
 #>   collection       type       result_id analysis method created_at n_rows source
 #>   <chr>            <chr>      <chr>     <chr>    <chr>  <chr>       <int> <chr> 
-#> 1 shennong.results qc_assess… example_… qc_asse… unkno… 2026-12-0…      1 NA
+#> 1 shennong.results qc_assess… example_… qc_asse… unkno… 2026-12-1…      1 NA
 ```
 
 Prefer these APIs over direct `object@misc` access. Stable result IDs
@@ -284,7 +284,7 @@ sn_list_results(object, type = "qc_assessment")
 #> # A tibble: 1 × 8
 #>   collection       type       result_id analysis method created_at n_rows source
 #>   <chr>            <chr>      <chr>     <chr>    <chr>  <chr>       <int> <chr> 
-#> 1 shennong.results qc_assess… example_… qc_asse… unkno… 2026-12-0…      1 NA
+#> 1 shennong.results qc_assess… example_… qc_asse… unkno… 2026-12-1…      1 NA
 qc_result <- sn_get_result(
   object,
   type = "qc_assessment",
@@ -328,7 +328,7 @@ handoff[c("size_bytes", "digest")]
 #> [1] "sha256"
 #> 
 #> $digest$value
-#> [1] "bb12bcb112dd6b8dd4b98888e9178d64cc499db657dc6c7bdf7c13cf595d08bd"
+#> [1] "7fbc7ba6a856a0f56af9f6c963de47e3280438a5a41a1e3cea1d1f94cbaa3151"
 restored <- sn_read_result_bundle(bundle_path, expected_sha256 = handoff$digest$value)
 restored$result$tables$primary
 #>          sample n_cells median_nCount median_nFeature median_percent_mt

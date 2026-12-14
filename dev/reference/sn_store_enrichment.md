@@ -97,9 +97,9 @@ if (requireNamespace("Seurat", quietly = TRUE)) {
   sn_list_results(obj, type = "enrichment")
   sn_get_result(obj, type = "enrichment", result_id = "demo_gsea")
 }
-#> INFO [2026-12-07 11:46:00] Initializing Seurat object for project: Shennong.
-#> INFO [2026-12-07 11:46:00] Running QC metrics for human.
-#> INFO [2026-12-07 11:46:00] Seurat object initialization complete.
+#> INFO [2026-12-14 17:38:35] Initializing Seurat object for project: Shennong.
+#> INFO [2026-12-14 17:38:36] Running QC metrics for human.
+#> INFO [2026-12-14 17:38:36] Seurat object initialization complete.
 #> $schema_version
 #> [1] "2.0.0"
 #> 
@@ -151,7 +151,7 @@ if (requireNamespace("Seurat", quietly = TRUE)) {
 #> 
 #> 
 #> $provenance$timestamp
-#> [1] "2026-12-07 11:46:00 UTC"
+#> [1] "2026-12-14 17:38:36 UTC"
 #> 
 #> $provenance$random_seed
 #> [1] NA
